@@ -3,6 +3,7 @@ using Application.Auth.CreateUserCommand;
 using Application.ExamSessionCommandsAndQueries.Queries.GetAllExamSessions;
 using Application.ProctorCommandsAndQueries.Queries.GetAllProctors;
 using Application.ProctorCommandsAndQueries.Queries.GetProctorActiveExamSessions;
+using Application.ProctorCommandsAndQueries.Queries.GetProctorPendingAlerts;
 using Asp.Versioning;
 using Domain.Enums;
 using Domain.Shared;
@@ -111,6 +112,21 @@ namespace API.Controllers
             var query = request.BuildAdapter()
                 .AddParameters("ProctorId", proctorId)
                 .AdaptToType<GetProctorActiveExamSessionsQuery>();
+            return Ok(await _mediator.Send(query, cancellationToken));
+        }
+
+        [HttpGet("pending-alerts")]
+        [Authorize(Roles = nameof(UserRole.Proctor))]
+        [ProducesResponseType(typeof(PaginateList<GetProctorPendingAlertsResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<ActionResult<PaginateList<GetProctorPendingAlertsResponse>>> GetMyPendingAlerts(
+            [FromQuery] GetProctorPendingAlertsRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            Guid proctorId = User.GetUserId();
+            var query = request.BuildAdapter()
+                .AddParameters("ProctorId", proctorId)
+                .AdaptToType<GetProctorPendingAlertsQuery>();
             return Ok(await _mediator.Send(query, cancellationToken));
         }
 
