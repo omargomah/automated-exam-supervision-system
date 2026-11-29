@@ -1,6 +1,7 @@
-﻿using API.Requests;
+using API.Requests;
 using Application.Auth.CreateUserCommand;
 using Application.ExamSessionCommandsAndQueries.Commands.CreateExamSession;
+using Application.ProctorCommandsAndQueries.Queries.GetProctorActiveExamSessions;
 using Mapster;
 
 namespace API.Mappings
@@ -22,6 +23,14 @@ namespace API.Mappings
                 .Map(dest => dest.UserRole,"UserRole")
                 .Map(dest => dest.Password, src => src.Password)
                 .Map(dest => dest.ConfirmPassword, src => src.ConfirmPassword);
+
+            TypeAdapterConfig<GetProctorActiveExamSessionsRequest, GetProctorActiveExamSessionsQuery>
+                .NewConfig()
+                .Map(dest => dest.ProctorId, "ProctorId");
+            
+            TypeAdapterConfig<GetProctorActiveExamSessionsRequest, GetProctorActiveExamSessionsQuery>
+                .NewConfig()
+                .Map(dest => dest.ProctorId, "ProctorId");
         }
     }
 }
