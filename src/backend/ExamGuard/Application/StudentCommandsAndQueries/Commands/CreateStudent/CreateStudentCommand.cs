@@ -2,7 +2,7 @@ using Domain.Shared;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 
-namespace Application.StudentQueriesAndCommands.Commands.CreateStudent
+namespace Application.StudentCommandsAndQueries.Commands.CreateStudent
 {
     public sealed record CreateStudentCommand(
         string FName,

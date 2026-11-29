@@ -1,15 +1,9 @@
-﻿using Application.Auth.ConfirmEmailCommand;
-using Application.IServices;
-using Domain.Interfaces;
+﻿using Domain.Interfaces;
 using Domain.Interfaces.IRepositories;
 using Domain.Shared;
 using MediatR;
 using Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Application.Features.CreateClassroom
+namespace Application.ClassroomCommandsAndQueries.Commands.CreateClassroom
 {
     public class CreateClassroomHandler : IRequestHandler<CreateClassroomCommand, Result<Guid>>
     {

@@ -1,5 +1,5 @@
-using Application.Features.GetStudentsWithPagination;
-using Application.StudentQueriesAndCommands.Commands.CreateStudent;
+using Application.StudentCommandsAndQueries.Commands.CreateStudent;
+using Application.StudentCommandsAndQueries.Queries.GetStudentsWithPagination;
 using Asp.Versioning;
 using Domain.Enums;
 using Domain.Shared;

@@ -2,7 +2,7 @@ using Domain.Interfaces.IRepositories;
 using Domain.Shared;
 using FluentValidation;
 
-namespace Application.StudentQueriesAndCommands.Commands.CreateStudent
+namespace Application.StudentCommandsAndQueries.Commands.CreateStudent
 {
     public class CreateStudentCommandValidator : AbstractValidator<CreateStudentCommand>
     {

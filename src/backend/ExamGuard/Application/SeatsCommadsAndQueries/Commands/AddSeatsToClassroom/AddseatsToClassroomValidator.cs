@@ -2,7 +2,7 @@
 using Domain.Shared;
 using FluentValidation;
 
-namespace Application.Features.AddSeatsToClassroom
+namespace Application.SeatsCommadsAndQueries.Commands.AddSeatsToClassroom
 {
     public class AddSeatsToClassroomCommandValidator : AbstractValidator<AddSeatsToClassroomCommand>
     {

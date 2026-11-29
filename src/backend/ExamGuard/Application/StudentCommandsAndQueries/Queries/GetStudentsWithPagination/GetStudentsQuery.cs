@@ -2,7 +2,7 @@ using Domain.Shared;
 using Domain.ValueObjects;
 using MediatR;
 
-namespace Application.Features.GetStudentsWithPagination
+namespace Application.StudentCommandsAndQueries.Queries.GetStudentsWithPagination
 {
     public sealed record PaginatedStudentsResponse(
         Guid Id,

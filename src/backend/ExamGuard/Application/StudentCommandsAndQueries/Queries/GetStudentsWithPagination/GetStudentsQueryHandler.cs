@@ -3,7 +3,7 @@ using Domain.Shared;
 using Mapster;
 using MediatR;
 
-namespace Application.Features.GetStudentsWithPagination
+namespace Application.StudentCommandsAndQueries.Queries.GetStudentsWithPagination
 {
     public class GetStudentsQueryHandler : 
         IRequestHandler<GetStudentsQuery, PaginateList<PaginatedStudentsResponse>>

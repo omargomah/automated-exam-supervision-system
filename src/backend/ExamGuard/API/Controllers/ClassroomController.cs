@@ -1,5 +1,5 @@
-﻿using Application.Features.AddSeatsToClassroom;
-using Application.Features.CreateClassroom;
+﻿using Application.ClassroomCommandsAndQueries.Commands.CreateClassroom;
+using Application.SeatsCommadsAndQueries.Commands.AddSeatsToClassroom;
 using Domain.Enums;
 using Domain.Shared;
 using MediatR;

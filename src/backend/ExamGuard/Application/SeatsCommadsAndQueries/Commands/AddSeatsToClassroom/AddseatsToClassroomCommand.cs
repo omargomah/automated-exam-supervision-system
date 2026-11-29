@@ -1,7 +1,7 @@
 ﻿using Domain.Shared;
 using MediatR;
 
-namespace Application.Features.AddSeatsToClassroom
+namespace Application.SeatsCommadsAndQueries.Commands.AddSeatsToClassroom
 {
     public sealed record SeatDto(int X_Coordinate, int Y_Coordinate, int Label);
 

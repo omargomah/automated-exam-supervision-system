@@ -2,7 +2,7 @@
 using Domain.Shared;
 using FluentValidation;
 
-namespace Application.Features.CreateClassroom
+namespace Application.ClassroomCommandsAndQueries.Commands.CreateClassroom
 {
     public class CreateClassroomCommandValidator : AbstractValidator<CreateClassroomCommand>
     {

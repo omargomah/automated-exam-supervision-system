@@ -6,7 +6,7 @@ using Domain.Shared;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
-namespace Application.StudentQueriesAndCommands.Commands.CreateStudent
+namespace Application.StudentCommandsAndQueries.Commands.CreateStudent
 {
     public class CreateStudentCommandHandler : IRequestHandler<CreateStudentCommand, Result>
     {
