@@ -1,4 +1,6 @@
 using Application.Auth.CreateUserCommand;
+using Application.Notifications.AlertCreated;
+using Application.Notifications.AlertStatusChanged;
 using Application.ProctorCommandsAndQueries.Queries.GetAllProctors;
 using Application.ProctorCommandsAndQueries.Queries.GetProctorActiveExamSessions;
 using Application.ProctorCommandsAndQueries.Queries.GetProctorPendingAlerts;
@@ -38,6 +40,7 @@ namespace Application.Mappings
             TypeAdapterConfig<AlertEvent, GetProctorPendingAlertsResponse>
                 .NewConfig()
                 .Map(dest => dest.AlertId, src => src.Id)
+                .Map(dest => dest.ExamSessionId, src => src.ExamSession.Id)
                 .Map(dest => dest.StudentName, src => src is CameraAlert
                     ? ((CameraAlert)src).Student.FName + " " + ((CameraAlert)src).Student.LName
                     : null)
@@ -50,6 +53,26 @@ namespace Application.Mappings
                         : string.Empty)
                 .Map(dest => dest.ConfidenceScore, src => src.ConfidenceScore)
                 .Map(dest => dest.CreatedAt, src => src.CreatedAt);
+
+            TypeAdapterConfig<AlertEvent, AlertNotificationDto>
+                .NewConfig()
+                .Map(dest => dest.AlertId, src => src.Id)
+                .Map(dest => dest.ExamSessionId, src => src.ExamSession.Id)
+                .Map(dest => dest.StudentName, src => src is CameraAlert
+                    ? ((CameraAlert)src).Student.FName + " " + ((CameraAlert)src).Student.LName
+                    : null)
+                .Map(dest => dest.RoomName, src => src.ExamSession.Classroom.Name)
+                .Map(dest => dest.ExamSessionTitle, src => src.ExamSession.Title)
+                .Map(dest => dest.AlertType, src => src is CameraAlert
+                    ? ((CameraAlert)src).VideoAlertType.ToString()
+                    : src is TelemetryAlert
+                        ? ((TelemetryAlert)src).TelemetryAlertType.ToString()
+                        : string.Empty)
+                .Map(dest => dest.ConfidenceScore, src => src.ConfidenceScore)
+                .Map(dest => dest.CreatedAt, src => src.CreatedAt);
+
+            TypeAdapterConfig<AlertStatusChangedNotification, AlertStatusChangedDto>
+                .NewConfig();
            
         }
     }
