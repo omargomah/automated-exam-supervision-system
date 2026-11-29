@@ -1,5 +1,7 @@
 
 using API.ExceptionsHandlers;
+using API.Extensions;
+using API.Hubs;
 using API.Mappings;
 using API.SwaggerConfigurations;
 using Application;
@@ -51,6 +53,7 @@ namespace API
                 // add Mapster configurations for the API layer
                 builder.Services.AddApiMappings();         // Request -> Command configs (API)
                 builder.Services.AddMapster();             // once: registers IMapper using GlobalSettings
+                builder.Services.AddApiSignalR();
 
                 #region Swagger
                 builder.Services.AddApiVersioning(options =>
@@ -122,12 +125,14 @@ namespace API
                 }
 
                 app.UseHttpsRedirection();
-            
+
+                app.UseAuthentication();
                 app.UseAuthorization();
               
                 app.UseExceptionHandler();
 
                 app.MapControllers();
+                app.MapHub<AlertHub>(AlertHubConstants.HubRoute);
 
                 app.Run();
 
