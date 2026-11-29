@@ -1,4 +1,4 @@
 namespace API.Requests
 {
-    public sealed record GetProctorActiveExamSessionsRequest(int Page = 1, int PageSize = 10);
+    public sealed record GetProctorActiveExamSessionsRequest : PaginationRequest;
 }

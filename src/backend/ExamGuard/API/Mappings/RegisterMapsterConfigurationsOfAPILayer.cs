@@ -2,6 +2,7 @@ using API.Requests;
 using Application.Auth.CreateUserCommand;
 using Application.ExamSessionCommandsAndQueries.Commands.CreateExamSession;
 using Application.ProctorCommandsAndQueries.Queries.GetProctorActiveExamSessions;
+using Application.ProctorCommandsAndQueries.Queries.GetProctorPendingAlerts;
 using Mapster;
 
 namespace API.Mappings
@@ -27,8 +28,8 @@ namespace API.Mappings
             TypeAdapterConfig<GetProctorActiveExamSessionsRequest, GetProctorActiveExamSessionsQuery>
                 .NewConfig()
                 .Map(dest => dest.ProctorId, "ProctorId");
-            
-            TypeAdapterConfig<GetProctorActiveExamSessionsRequest, GetProctorActiveExamSessionsQuery>
+
+            TypeAdapterConfig<GetProctorPendingAlertsRequest, GetProctorPendingAlertsQuery>
                 .NewConfig()
                 .Map(dest => dest.ProctorId, "ProctorId");
         }
