@@ -10,5 +10,6 @@ namespace Domain.Interfaces.IRepositories
         Task<IReadOnlyList<ExamSession>> GetByStatusAsync(ExamSessionStatus status, CancellationToken cancellationToken = default);
         Task<IReadOnlyList<ExamSession>> GetUpcomingSessionsAsync(DateTime fromUtc, CancellationToken cancellationToken = default);
         Task<bool> IsClassRoomAvailableForSession(DateTime start, DateTime end, Guid classroomId);
+        Task<bool> IsUserAssignedToSessionAsync(Guid userId, Guid examSessionId, CancellationToken cancellationToken = default);
     }
 }

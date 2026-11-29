@@ -33,5 +33,11 @@ namespace Infrastructure.Persistence.Repositories
             await _set.Where(es => es.StartTime >= fromUtc && es.Status == ExamSessionStatus.Scheduled)
                       .OrderBy(es => es.StartTime)
                       .ToListAsync(cancellationToken);
+
+        public async Task<bool> IsUserAssignedToSessionAsync(Guid userId, Guid examSessionId, CancellationToken cancellationToken = default) =>
+            await _set.AnyAsync(
+                es => es.Id == examSessionId
+                      && (es.CreatedById == userId || es.Proctors.Any(p => p.Id == userId)),
+                cancellationToken);
     }
 }
