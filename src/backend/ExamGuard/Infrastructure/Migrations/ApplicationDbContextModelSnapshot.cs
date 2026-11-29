@@ -370,9 +370,20 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("StudentCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.HasKey("Id");
 
-                    b.ToTable("Students");
+                    b.HasIndex("StudentCode")
+                        .IsUnique();
+
+                    b.ToTable("Students", t =>
+                        {
+                            t.HasCheckConstraint("CK_Students_StudentCode_DigitsOnly", "[StudentCode] NOT LIKE '%[^0-9]%' AND LEN([StudentCode]) > 0");
+                        });
                 });
 
             modelBuilder.Entity("Infrastructure.Identity.AppUser", b =>

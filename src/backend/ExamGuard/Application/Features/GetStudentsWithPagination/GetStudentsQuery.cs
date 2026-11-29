@@ -15,6 +15,7 @@ namespace Application.Features.GetStudentsWithPagination
     public record GetStudentsQuery(
         int PageNumber = 1,
         int PageSize = 10,
-        string? Search = null
+        string? Search = null,
+        string? StudentCode = null
     ) : IRequest<PaginateList<PaginatedStudentsResponse>>;
 }

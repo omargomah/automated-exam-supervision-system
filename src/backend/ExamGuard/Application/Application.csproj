@@ -18,6 +18,7 @@
     <Folder Include="Exceptions\" />
     <Folder Include="Pagination\" />
     <Folder Include="ProctorCommandsAndQueries\Commands\" />
+    <Folder Include="StudentQueriesAndCommands\Queries\" />
   </ItemGroup>
 
   <ItemGroup>
