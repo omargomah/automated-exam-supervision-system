@@ -9,6 +9,10 @@ namespace Infrastructure.Persistence.Configurations
     {
         public void Configure(EntityTypeBuilder<Student> builder)
         {
+            builder.ToTable(t => t.HasCheckConstraint(
+                "CK_Students_StudentCode_DigitsOnly",
+                "[StudentCode] NOT LIKE '%[^0-9]%' AND LEN([StudentCode]) > 0"));
+
             builder.HasKey(s => s.Id);
 
             builder.Property(s => s.FName)
@@ -18,6 +22,13 @@ namespace Infrastructure.Persistence.Configurations
             builder.Property(s => s.LName)
                 .IsRequired()
                 .HasMaxLength(Constants.Student.LastNameMaxLength);
+
+            builder.Property(s => s.StudentCode)
+                .IsRequired()
+                .HasMaxLength(Constants.Student.StudentCodeMaxLength);
+
+            builder.HasIndex(s => s.StudentCode)
+                .IsUnique();
 
             builder.Ignore(s => s.FullName);
 

@@ -4,7 +4,7 @@ using Domain.Interfaces.IRepositories;
 using Domain.Shared;
 using MediatR;
 
-namespace Application.Features.AddSeatsToClassroom
+namespace Application.SeatsCommadsAndQueries.Commands.AddSeatsToClassroom
 {
     public class AddSeatsToClassroomHandler : IRequestHandler<AddSeatsToClassroomCommand, Result<List<Guid>>>
     {

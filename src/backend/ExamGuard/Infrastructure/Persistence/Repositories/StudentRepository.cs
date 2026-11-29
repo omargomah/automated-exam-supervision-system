@@ -18,5 +18,8 @@ namespace Infrastructure.Persistence.Repositories
         public async Task<IReadOnlyList<Student>> GetStudentsByExamSessionAsync(Guid examSessionId, CancellationToken cancellationToken = default) =>
             await _set.Where(s => s.ExamSeatAssignments.Any(esa => esa.ExamSessionId == examSessionId))
                       .ToListAsync(cancellationToken);
+
+        public async Task<bool> IsStudentCodeUniqueAsync(string studentCode, CancellationToken cancellationToken = default) =>
+            !await _set.AnyAsync(s => s.StudentCode == studentCode.Trim(), cancellationToken);
     }
 }

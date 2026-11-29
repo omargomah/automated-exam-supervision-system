@@ -14,6 +14,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using Domain.Enums;
 
 
 namespace API.Controllers
@@ -139,6 +140,7 @@ namespace API.Controllers
         [HttpPost("create-user")]          
         [ProducesResponseType(typeof(Result<CreateUserCommandResponse>), 200)]
         [ProducesResponseType(typeof(Result), 400)]
+        [Authorize(Roles = $"{nameof(UserRole.ExamAdmin)}")]
         public async Task<ActionResult<Result<CreateUserCommandResponse>>> CreateUser([FromBody] CreateUserCommand command, CancellationToken cancellationToken)
         {
             

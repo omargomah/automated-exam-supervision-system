@@ -75,7 +75,7 @@ namespace API.Controllers
         [HttpPost("create-supervisor")]
         [ProducesResponseType(typeof(Result<CreateUserCommandResponse>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(Result), StatusCodes.Status400BadRequest)]
-        [Authorize(Roles = "ExamAdmin")]
+        [Authorize(Roles = $"{nameof(UserRole.ExamAdmin)}")]
         public async Task<ActionResult<Result<CreateUserCommandResponse>>> CreateUser([FromBody] CreateUserDto command, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(command.BuildAdapter().AddParameters("UserRole", UserRole.Supervisor).AdaptToType<CreateUserCommand>(), cancellationToken);

@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 
-namespace Application.Features.GetStudentsWithPagination
+namespace Application.StudentCommandsAndQueries.Queries.GetStudentsWithPagination
 {
     public class GetStudentsQueryValidator : AbstractValidator<GetStudentsQuery>
     {

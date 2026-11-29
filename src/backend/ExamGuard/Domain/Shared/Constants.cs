@@ -42,8 +42,10 @@ namespace Domain.Shared
         {
             public const int FirstNameMaxLength = 50;
             public const int LastNameMaxLength = 50;
+            public const int StudentCodeMaxLength = 50;
             public const int ImageUrlMaxLength = 2000;
             public const int ImagePublicIdMaxLength = 250;
+            public const long MaxImageSizeInBytes = 3 * 1024 * 1024;
         }
 
         public static class ExamSession

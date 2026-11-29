@@ -77,7 +77,7 @@ namespace API.Controllers
         [HttpPost("create-proctor")]
         [ProducesResponseType(typeof(Result<CreateUserCommandResponse>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(Result), StatusCodes.Status400BadRequest)]
-        [Authorize(Roles = "Supervisor,ExamAdmin")]
+        [Authorize(Roles = $"{nameof(UserRole.Supervisor)},{nameof(UserRole.ExamAdmin)}")]
         public async Task<ActionResult<Result<CreateUserCommandResponse>>> CreateUser([FromBody] CreateUserDto command, CancellationToken cancellationToken)
         {
             
@@ -91,7 +91,7 @@ namespace API.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Supervisor,ExamAdmin")]
+        [Authorize(Roles = $"{nameof(UserRole.Supervisor)},{nameof(UserRole.ExamAdmin)}")]
         [ProducesResponseType(typeof(PaginateList<GetAllProctorResponse>), StatusCodes.Status200OK)]
         public async Task<ActionResult<PaginateList<GetAllProctorResponse>>> GetAllProctors([FromQuery] GetAllProctorQuery query, CancellationToken cancellationToken)
         {

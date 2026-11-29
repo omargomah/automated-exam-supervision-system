@@ -1,9 +1,10 @@
-﻿using Domain.Shared;
+﻿using Application.ClassroomCommandsAndQueries.Commands.CreateClassroom;
+using Application.SeatsCommadsAndQueries.Commands.AddSeatsToClassroom;
+using Domain.Enums;
+using Domain.Shared;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Application.Features.CreateClassroom;
-using Application.Features.AddSeatsToClassroom;
-
 namespace API.Controllers
 {
     [Route("api/Classrooms")]
@@ -20,6 +21,7 @@ namespace API.Controllers
         [HttpPost]
         [ProducesResponseType(typeof(Result), 201)]
         [ProducesResponseType(typeof(Result), 400)]
+        [Authorize(Roles = $"{nameof(UserRole.Supervisor)},{nameof(UserRole.ExamAdmin)}")]
         public async Task<IActionResult> CreateClassroom([FromBody] CreateClassroomCommand command, CancellationToken cancellationToken)
         {
 
@@ -33,6 +35,7 @@ namespace API.Controllers
         [ProducesResponseType(typeof(Result<List<Guid>>), 201)]
         [ProducesResponseType(typeof(Result), 400)]
         [ProducesResponseType(typeof(Result), 404)]
+        [Authorize(Roles = $"{nameof(UserRole.Supervisor)},{nameof(UserRole.ExamAdmin)}")]
         public async Task<IActionResult> AddSeatsToClassroom(
             [FromRoute] Guid classroomId,
             [FromBody] List<SeatDto> seats,

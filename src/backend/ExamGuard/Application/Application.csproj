@@ -15,9 +15,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="ClassroomCommandsAndQueries\Queries\" />
     <Folder Include="Exceptions\" />
-    <Folder Include="Pagination\" />
     <Folder Include="ProctorCommandsAndQueries\Commands\" />
+    <Folder Include="SeatsCommadsAndQueries\Queries\" />
   </ItemGroup>
 
   <ItemGroup>
