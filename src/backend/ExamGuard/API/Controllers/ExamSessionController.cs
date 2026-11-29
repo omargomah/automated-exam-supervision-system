@@ -3,6 +3,7 @@ using Application.ExamSessionCommandsAndQueries.Commands.CreateExamSession;
 using Application.ExamSessionCommandsAndQueries.Queries.GetAllExamSessions;
 using Application.ProctorCommandsAndQueries.Queries.GetAllProctors;
 using Asp.Versioning;
+using Domain.Enums;
 using Domain.Shared;
 using Mapster;
 using MediatR;
@@ -27,7 +28,7 @@ namespace API.Controllers
         [HttpPost]
         [ProducesResponseType(typeof(Result), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(Result), StatusCodes.Status400BadRequest)]
-        [Authorize(Roles = "Supervisor,ExamAdmin")]
+        [Authorize(Roles = $"{nameof(UserRole.Supervisor)},{nameof(UserRole.ExamAdmin)}")]
         public async Task<IActionResult> CreateExamSession([FromBody] CreateExamSessionCommandDto commandDto , CancellationToken cancellationToken)
         {   // Get the supervisorId from the current user's claims and add it to the command before sending it to the mediator
             Guid supervisorId =  User.GetUserId();
@@ -41,7 +42,7 @@ namespace API.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Supervisor,ExamAdmin")]
+        [Authorize(Roles = $"{nameof(UserRole.Supervisor)},{nameof(UserRole.ExamAdmin)}")]
         [ProducesResponseType(typeof(PaginateList<GetAllExamSessionsResponse>), StatusCodes.Status201Created)]
         public async Task<ActionResult<PaginateList<GetAllExamSessionsResponse>>> GetAllExamSessions([FromQuery]GetAllExamSessionsQuery query, CancellationToken cancellationToken)
         {

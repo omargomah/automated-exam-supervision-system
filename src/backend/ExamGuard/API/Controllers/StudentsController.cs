@@ -23,7 +23,7 @@ namespace API.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = $"{nameof(UserRole.Supervisor)}, {nameof(UserRole.ExamAdmin)}")]
+        [Authorize(Roles = $"{nameof(UserRole.Supervisor)},{nameof(UserRole.ExamAdmin)}")]
         [ProducesResponseType(typeof(PaginatedStudentsResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(Result),StatusCodes.Status400BadRequest)]
         public async Task<ActionResult<PaginatedStudentsResponse>> GetStudents(
@@ -32,7 +32,7 @@ namespace API.Controllers
             Ok(await _mediator.Send(query, cancellationToken));
 
         [HttpPost]
-        [Authorize(Roles = $"{nameof(UserRole.Supervisor)}, {nameof(UserRole.ExamAdmin)}")]
+        [Authorize(Roles = $"{nameof(UserRole.Supervisor)},{nameof(UserRole.ExamAdmin)}")]
         [ProducesResponseType(typeof(Result), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(Result), StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> CreateStudent(
