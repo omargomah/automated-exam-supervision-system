@@ -2,6 +2,7 @@ using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces.IRepositories;
 using Infrastructure.Persistence.Data;
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence.Repositories
@@ -36,5 +37,10 @@ namespace Infrastructure.Persistence.Repositories
             await _set.Where(ca => ca.ExamSessionId == examSessionId && ca.Status == AlertStatus.Pending)
                       .OrderByDescending(ca => ca.CreatedAt)
                       .ToListAsync(cancellationToken);
+        public async Task<T?> GetCameraAlertByIdAsync<T>(Guid alertId, CancellationToken cancellationToken = default) =>
+        await _set.Where(ca => ca.Id == alertId)
+                  .ProjectToType<T>()
+                  .FirstOrDefaultAsync(cancellationToken);
+
     }
 }

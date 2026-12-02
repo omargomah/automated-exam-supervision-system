@@ -1,5 +1,6 @@
 using API.Requests;
 using Application.AlertCommandsAndQueries.Commands.ReviewAlert;
+using Application.AlertCommandsAndQueries.Queries.GetAlertDetails;
 using Asp.Versioning;
 using Domain.Enums;
 using Domain.Shared;
@@ -20,6 +21,19 @@ namespace API.Controllers
         public AlertsController(IMediator mediator)
         {
             _mediator = mediator;
+        }
+
+        [HttpGet("{alertId:guid}")]
+        [Authorize(Roles = nameof(UserRole.Supervisor))]
+        [ProducesResponseType(typeof(Result<GetAlertDetailsResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<ActionResult<Result<GetAlertDetailsResponse>>> GetAlertDetails(
+            [FromRoute] Guid alertId,
+            CancellationToken cancellationToken = default)
+        {
+            var result = await _mediator.Send(new GetAlertDetailsQuery(alertId), cancellationToken);
+            
+            return Ok(result);
         }
 
         [HttpPatch("{alertId:guid}/status")]

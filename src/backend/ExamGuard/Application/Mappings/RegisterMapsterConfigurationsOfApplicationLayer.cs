@@ -1,3 +1,4 @@
+using Application.AlertCommandsAndQueries.Queries.GetAlertDetails;
 using Application.Auth.CreateUserCommand;
 using Application.ExamSessionCommandsAndQueries.Queries.GetAllExamSessions;
 using Application.Notifications.AlertCreated;
@@ -79,6 +80,29 @@ namespace Application.Mappings
 
             TypeAdapterConfig<AlertStatusChangedNotification, AlertStatusChangedDto>
                 .NewConfig();
+
+            TypeAdapterConfig<CameraAlert, CameraAlertDetailsDto>
+                .NewConfig()
+                .Map(dest => dest.AlertId, src => src.Id)
+                .Map(dest => dest.StudentName, src => src.Student.FName + " " + src.Student.LName)
+                .Map(dest => dest.StudentImageUrl, src => src.Student.ImageUrl.Url)
+                .Map(dest => dest.EvidenceVideoUrl, src => src.Media.Url)
+                .Map(dest => dest.ClassroomName, src => src.ExamSession.Classroom.Name)
+                .Map(dest => dest.ConfidenceScore, src => src.ConfidenceScore)
+                .Map(dest => dest.AlertType, src => src.VideoAlertType.ToString())
+                .Map(dest => dest.CreatedAt, src => src.CreatedAt);
+
+            TypeAdapterConfig<TelemetryAlert, TelemetryAlertDetailsDto>
+                .NewConfig()
+                .Map(dest => dest.AlertId, src => src.Id)
+                .Map(dest => dest.ClassroomName, src => src.ExamSession.Classroom.Name)
+                .Map(dest => dest.ConfidenceScore, src => src.ConfidenceScore)
+                .Map(dest => dest.AlertType, src => src.TelemetryAlertType.ToString())
+                .Map(dest => dest.CreatedAt, src => src.CreatedAt)
+                .Map(dest => dest.RfLevel, src => src.RfLevel)
+                .Map(dest => dest.SoundLevel, src => src.SoundLevel)
+                .Map(dest => dest.BleDeviceCount, src => src.BleDeviceCount)
+                .Map(dest => dest.SuspiciousApCount, src => src.SuspiciousApCount);
 
             // Mapping from ExamSession for GetAllExamSessionsResponse
             TypeAdapterConfig<ExamSession, GetAllExamSessionsResponse>
