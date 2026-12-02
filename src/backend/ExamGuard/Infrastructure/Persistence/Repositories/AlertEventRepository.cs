@@ -39,6 +39,8 @@ namespace Infrastructure.Persistence.Repositories
             await _set.Where(ae => ae.Id == alertId)
                       .ProjectToType<T>()
                       .FirstOrDefaultAsync(cancellationToken);
+
+
         public async Task<bool> IsAlertExistAndPending(Guid alertId, CancellationToken cancellationToken = default)
         {
             var alert = await _set.FirstOrDefaultAsync(ae => ae.Id == alertId, cancellationToken);

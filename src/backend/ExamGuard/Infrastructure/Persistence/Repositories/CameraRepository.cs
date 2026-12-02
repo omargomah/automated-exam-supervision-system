@@ -2,6 +2,7 @@ using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces.IRepositories;
 using Infrastructure.Persistence.Data;
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence.Repositories
@@ -20,5 +21,6 @@ namespace Infrastructure.Persistence.Repositories
 
         public async Task<Camera?> GetWithGridStartSeatAsync(Guid id, CancellationToken cancellationToken = default) =>
             await _set.Include(c => c.GridStartSeat).SingleOrDefaultAsync(c => c.Id == id, cancellationToken);
+
     }
 }
