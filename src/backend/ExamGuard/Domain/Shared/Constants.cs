@@ -52,6 +52,7 @@ namespace Domain.Shared
         {
             public const int TitleMaxLength = 100;
             public const int StatusMaxLength = 50;
+            public const int ClassroomStaffEmailMaxLength = 150;
         }
 
         public static class AlertEvent

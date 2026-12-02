@@ -32,6 +32,10 @@ namespace Infrastructure.Persistence.Configurations
             builder.Property(es => es.ClassroomId)
                 .IsRequired();
 
+            builder.Property(es => es.ClassroomStaffEmail)
+                .IsRequired()
+                .HasMaxLength(Constants.ExamSession.ClassroomStaffEmailMaxLength);
+
             builder.HasIndex(es => es.ClassroomId);
 
             builder.HasIndex(es => new { es.ClassroomId, es.StartTime });

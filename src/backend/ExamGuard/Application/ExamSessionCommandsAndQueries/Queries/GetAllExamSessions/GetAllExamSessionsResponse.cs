@@ -8,5 +8,6 @@ namespace Application.ExamSessionCommandsAndQueries.Queries.GetAllExamSessions
             DateTime EndTime,
             ExamSessionStatus Status,
             string SupervisorName,
-            string ClassroomName);
+            string ClassroomName,
+            string ClassroomStaffEmail);
 }

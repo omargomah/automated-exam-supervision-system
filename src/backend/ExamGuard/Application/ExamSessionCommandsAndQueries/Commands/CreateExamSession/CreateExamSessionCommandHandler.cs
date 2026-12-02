@@ -1,4 +1,4 @@
-﻿using Domain.Entities;
+using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Interfaces.IRepositories;
 using Domain.Shared;
@@ -27,7 +27,8 @@ namespace Application.ExamSessionCommandsAndQueries.Commands.CreateExamSession
                 request.StartTime,
                 request.EndTime,
                 request.SupervisorId,
-                request.ClassRoomId);
+                request.ClassRoomId,
+                request.ClassroomStaffEmail);
             
             if (result.IsFail)
                 return Result.Failure(result.Error!);

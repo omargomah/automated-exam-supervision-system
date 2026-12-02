@@ -1,4 +1,5 @@
 using Domain.Enums;
+using Domain.Interfaces.IRepositories;
 using Domain.Shared;
 using FluentValidation;
 
@@ -6,10 +7,13 @@ namespace Application.AlertCommandsAndQueries.Commands.ReviewAlert
 {
     public sealed class ReviewAlertCommandValidator : AbstractValidator<ReviewAlertCommand>
     {
-        public ReviewAlertCommandValidator()
+        public ReviewAlertCommandValidator(IAlertEventRepository alertEventRepository)
         {
             RuleFor(x => x.AlertId)
-                .NotEmpty().WithMessage("Alert ID is required.");
+                .NotEmpty()
+                .MustAsync(alertEventRepository.IsAlertExistAndPending)
+                .WithMessage("Alert not found or already reviewed.");
+
 
             RuleFor(x => x.ReviewerId)
                 .NotEmpty().WithMessage("Reviewer ID is required.");

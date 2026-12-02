@@ -1,6 +1,7 @@
 using Domain.Enums;
 using Domain.Interfaces;
 using Domain.Shared;
+using Domain.ValueObjects;
 
 namespace Domain.Entities
 {
@@ -18,7 +19,8 @@ namespace Domain.Entities
             DateTime endTime,
             ExamSessionStatus status,
             Guid createdById,
-            Guid classroomId) : base(id)
+            Guid classroomId,
+            string classroomStaffEmail) : base(id)
         {
             Title = title;
             StartTime = startTime;
@@ -26,6 +28,7 @@ namespace Domain.Entities
             Status = status;
             CreatedById = createdById;
             ClassroomId = classroomId;
+            ClassroomStaffEmail = classroomStaffEmail;
         }
 
         public string Title { get; private set; } = string.Empty;
@@ -34,6 +37,7 @@ namespace Domain.Entities
         public ExamSessionStatus Status { get; private set; }
         public Guid CreatedById { get; private set; }
         public Guid ClassroomId { get; private set; }
+        public string ClassroomStaffEmail { get; private set; } = string.Empty;
 
         public Classroom Classroom { get; private set; } = null!;
         public ApplicationUser CreatedBy { get; private set; } = null!;
@@ -47,8 +51,15 @@ namespace Domain.Entities
             DateTime endTime,
             Guid createdById,
             Guid classroomId,
+            string classroomStaffEmail,
             Guid? id = null)
         {
+            var emailResult = Email.Create(classroomStaffEmail);
+            if (emailResult.IsFail)
+            {
+                return Result.Failure<ExamSession>(emailResult.Error!);
+            }
+
             title = title.Trim();
 
             return Result.Success(new ExamSession(
@@ -58,7 +69,8 @@ namespace Domain.Entities
                 endTime,
                 ExamSessionStatus.Scheduled,
                 createdById,
-                classroomId));
+                classroomId,
+                emailResult.Value!.Value));
         }
 
         public Result Start()
@@ -129,6 +141,18 @@ namespace Domain.Entities
             }
 
             Title = title;
+            return Result.Success();
+        }
+
+        public Result UpdateClassroomStaffEmail(string classroomStaffEmail)
+        {
+            var emailResult = Email.Create(classroomStaffEmail);
+            if (emailResult.IsFail)
+            {
+                return Result.Failure(emailResult.Error!);
+            }
+
+            ClassroomStaffEmail = emailResult.Value!.Value;
             return Result.Success();
         }
     }
