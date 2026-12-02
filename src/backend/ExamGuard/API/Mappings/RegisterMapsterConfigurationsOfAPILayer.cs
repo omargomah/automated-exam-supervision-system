@@ -1,4 +1,5 @@
 using API.Requests;
+using Application.AlertCommandsAndQueries.Commands.ReviewAlert;
 using Application.Auth.CreateUserCommand;
 using Application.ExamSessionCommandsAndQueries.Commands.CreateExamSession;
 using Application.ProctorCommandsAndQueries.Queries.GetProctorActiveExamSessions;
@@ -13,7 +14,8 @@ namespace API.Mappings
         {
             TypeAdapterConfig<CreateExamSessionCommandDto, CreateExamSessionCommand>
                 .NewConfig()
-                .Map(dest => dest.Title, src => src.Title.Trim())
+                .Map(dest => dest.Title, src => src.Title == null ? string.Empty : src.Title.Trim())
+                .Map(dest => dest.ClassroomStaffEmail, src => src.ClassroomStaffEmail == null ? string.Empty : src.ClassroomStaffEmail.Trim())
                 .Map(dest => dest.SupervisorId, "SupervisorId");
 
             TypeAdapterConfig<CreateUserDto, CreateUserCommand>
@@ -32,6 +34,13 @@ namespace API.Mappings
             TypeAdapterConfig<GetProctorPendingAlertsRequest, GetProctorPendingAlertsQuery>
                 .NewConfig()
                 .Map(dest => dest.ProctorId, "ProctorId");
+
+            TypeAdapterConfig<UpdateAlertStatusRequest, ReviewAlertCommand>
+                .NewConfig()
+                .Map(dest => dest.AlertId, "AlertId")
+                .Map(dest => dest.ReviewerId, "ReviewerId")
+                .Map(dest => dest.Status, src => src.Status)
+                .Map(dest => dest.ReviewerNote, src => src.AlertNote);
         }
     }
 }

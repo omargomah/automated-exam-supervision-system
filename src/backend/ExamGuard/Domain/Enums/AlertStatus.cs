@@ -4,7 +4,6 @@ namespace Domain.Enums
     {
         Pending = 1,
         Confirmed = 2,
-        Rejected = 3,
-        Escalated = 4
+        Rejected = 3
     }
 }

@@ -1,4 +1,6 @@
-﻿using Application.IServices;
+using System.Net;
+using Application.IServices;
+using Domain.Enums;
 using Infrastructure.Options;
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -74,6 +76,39 @@ namespace Infrastructure.Services
             string body = $@"warning your refresh token has been stolen.
                              Reset your password immediately.";
             string subject = "Warning: Refresh Token Theft";
+            MimeMessage mailMessage = CreateMimeMessage(to, subject, body);
+            await SendEmailAsync(mailMessage, cancellationToken);
+        }
+
+        public async Task SendAlertReviewEmailAsync(
+            string to,
+            Guid alertId,
+            string examSessionTitle,
+            string classroomName,
+            AlertStatus status,
+            string? reviewerNote,
+            DateTime reviewedAt,
+            CancellationToken cancellationToken)
+        {
+            string encodedTitle = WebUtility.HtmlEncode(examSessionTitle);
+            string encodedClassroom = WebUtility.HtmlEncode(classroomName);
+            string encodedNote = string.IsNullOrWhiteSpace(reviewerNote)
+                ? "None"
+                : WebUtility.HtmlEncode(reviewerNote);
+
+            string subject = $"ExamGuard Alert {status}: {examSessionTitle}";
+            string body = $@"
+            <h2>Exam Alert Review Notification</h2>
+            <p>An alert has been reviewed with status: <strong>{status}</strong>.</p>
+            <ul>
+                <li><strong>Alert ID:</strong> {alertId}</li>
+                <li><strong>Exam Session:</strong> {encodedTitle}</li>
+                <li><strong>Classroom:</strong> {encodedClassroom}</li>
+                <li><strong>Status:</strong> {status}</li>
+                <li><strong>Note:</strong> {encodedNote}</li>
+                <li><strong>Reviewed At (UTC):</strong> {reviewedAt:yyyy-MM-dd HH:mm:ss}</li>
+            </ul>";
+
             MimeMessage mailMessage = CreateMimeMessage(to, subject, body);
             await SendEmailAsync(mailMessage, cancellationToken);
         }

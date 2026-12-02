@@ -1,4 +1,5 @@
 using Application.Auth.CreateUserCommand;
+using Application.ExamSessionCommandsAndQueries.Queries.GetAllExamSessions;
 using Application.Notifications.AlertCreated;
 using Application.Notifications.AlertStatusChanged;
 using Application.ProctorCommandsAndQueries.Queries.GetAllProctors;
@@ -15,6 +16,7 @@ namespace Application.Mappings
     {
         public static void AddApplicationMappings(this IServiceCollection services)
         {
+            // Mapping from ApplicationUser to CreateUserCommandResponse
             TypeAdapterConfig<ApplicationUser, CreateUserCommandResponse>
             .NewConfig()
             .Map(dest => dest.Email, src => src.Email)
@@ -22,12 +24,14 @@ namespace Application.Mappings
             .Map(dest => dest.LName, src => src.LName)
             .Map(dest => dest.UserRole, "UserRole");
 
+            // Mapping from ApplicationUser to GetAllProctorResponse
             TypeAdapterConfig<ApplicationUser, GetAllProctorResponse>
                 .NewConfig()
                 .Map(dest => dest.Id, src => src.Id)
                 .Map(dest => dest.Email, src => src.Email)
                 .Map(dest => dest.Name, src => $"{src.FName} {src.LName}");
 
+            // Mapping from ExamSession to GetProctorActiveExamSessionsResponse
             TypeAdapterConfig<ExamSession, GetProctorActiveExamSessionsResponse>
                 .NewConfig()
                 .Map(dest => dest.ExamSessionId, src => src.Id)
@@ -36,7 +40,7 @@ namespace Application.Mappings
                 .Map(dest => dest.NumberOfStudents, src => src.ExamSeatAssignments.Count)
                 .Map(dest => dest.NumberOfAlerts, src => src.AlertEvents.Count(x => x.Status == AlertStatus.Pending));
 
-
+            // Mapping from AlertEvent to GetProctorPendingAlertsResponse
             TypeAdapterConfig<AlertEvent, GetProctorPendingAlertsResponse>
                 .NewConfig()
                 .Map(dest => dest.AlertId, src => src.Id)
@@ -54,6 +58,7 @@ namespace Application.Mappings
                 .Map(dest => dest.ConfidenceScore, src => src.ConfidenceScore)
                 .Map(dest => dest.CreatedAt, src => src.CreatedAt);
 
+            // Mapping from AlertEvent to AlertNotificationDto
             TypeAdapterConfig<AlertEvent, AlertNotificationDto>
                 .NewConfig()
                 .Map(dest => dest.AlertId, src => src.Id)
@@ -71,9 +76,22 @@ namespace Application.Mappings
                 .Map(dest => dest.ConfidenceScore, src => src.ConfidenceScore)
                 .Map(dest => dest.CreatedAt, src => src.CreatedAt);
 
+
             TypeAdapterConfig<AlertStatusChangedNotification, AlertStatusChangedDto>
                 .NewConfig();
-           
+
+            // Mapping from ExamSession for GetAllExamSessionsResponse
+            TypeAdapterConfig<ExamSession, GetAllExamSessionsResponse>
+                .NewConfig()
+                .Map(dest => dest.ExamSessionId, src => src.Id)
+                .Map(dest => dest.ExamSessionTitle, src => src.Title)
+                .Map(dest => dest.StartTime, src => src.StartTime)
+                .Map(dest => dest.EndTime, src => src.EndTime)
+                .Map(dest => dest.Status, src => src.Status)
+                .Map(dest => dest.SupervisorName, src => $"{src.CreatedBy.FName} {src.CreatedBy.LName}")
+                .Map(dest => dest.ClassroomName, src => src.Classroom.Name)
+                .Map(dest => dest.ClassroomStaffEmail, src => src.ClassroomStaffEmail);
+
         }
     }
 }

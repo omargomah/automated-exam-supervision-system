@@ -1,4 +1,4 @@
-﻿using Domain.Interfaces.IRepositories;
+using Domain.Interfaces.IRepositories;
 using Domain.Shared;
 using FluentValidation;
 
@@ -29,6 +29,12 @@ namespace Application.ExamSessionCommandsAndQueries.Commands.CreateExamSession
             
             RuleFor(x => x.SupervisorId)
                 .NotEmpty().WithMessage("Supervisor ID is required.");
+
+            RuleFor(x => x.ClassroomStaffEmail)
+                .NotEmpty().WithMessage("Classroom staff email is required.")
+                .EmailAddress().WithMessage("Invalid classroom staff email format.")
+                .MaximumLength(Constants.ExamSession.ClassroomStaffEmailMaxLength)
+                .WithMessage($"Classroom staff email must not exceed {Constants.ExamSession.ClassroomStaffEmailMaxLength} characters.");
 
             // Validate that the selected classroom is available for the specified time slot
             RuleFor(x => x)

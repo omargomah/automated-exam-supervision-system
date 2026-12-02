@@ -256,6 +256,11 @@ namespace Infrastructure.Migrations
                     b.Property<Guid>("ClassroomId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("ClassroomStaffEmail")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
                     b.Property<Guid>("CreatedById")
                         .HasColumnType("uniqueidentifier");
 

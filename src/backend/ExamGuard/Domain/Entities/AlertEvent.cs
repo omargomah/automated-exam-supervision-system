@@ -65,14 +65,10 @@ namespace Domain.Entities
         public Result Review(Guid reviewerId, AlertStatus status, string? reviewerNote = null)
         {
             if (reviewerId == Guid.Empty)
-            {
                 return Result.Failure(Error.Create("AlertEvent.EmptyReviewerId", "Reviewer ID cannot be empty."));
-            }
 
             if (status == AlertStatus.Pending)
-            {
                 return Result.Failure(Error.Create("AlertEvent.InvalidReviewStatus", "Reviewed status cannot remain Pending."));
-            }
 
             if (!string.IsNullOrWhiteSpace(reviewerNote))
             {
