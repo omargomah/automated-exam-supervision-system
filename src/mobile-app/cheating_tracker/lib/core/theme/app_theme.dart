@@ -15,6 +15,9 @@ abstract class AppTheme {
       backgroundColor: AppColors.primaryColor,
       foregroundColor: Colors.white,
     ),
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (context) => Icon(Icons.arrow_back_ios),
+    ),
     textTheme: ThemeData.light().textTheme.copyWith(
       titleLarge: TextStyle(
         color: Colors.white,
