@@ -26,59 +26,25 @@ namespace Domain.Entities
 
         public static Result<Classroom> Create(string name, int capacity, Guid? id = null)
         {
-            if (string.IsNullOrWhiteSpace(name))
-            {
-                return Result.Failure<Classroom>(Error.Create("Classroom.NameEmpty", "Classroom name cannot be empty."));
-            }
-
-            name = name.Trim();
-
-            if (name.Length > Constants.Classroom.NameMaxLength)
-            {
-                return Result.Failure<Classroom>(Error.Create(
-                    "Classroom.NameTooLong",
-                    $"Classroom name cannot exceed {Constants.Classroom.NameMaxLength} characters."));
-            }
-
-            if (capacity < Constants.Classroom.MinCapacity)
-            {
-                return Result.Failure<Classroom>(Error.Create(
-                    "Classroom.InvalidCapacity",
-                    $"Classroom capacity must be at least {Constants.Classroom.MinCapacity}."));
-            }
-
-            if (capacity > Constants.Classroom.MaxCapacity)
-            {
-                return Result.Failure<Classroom>(Error.Create(
-                    "Classroom.InvalidCapacity",
-                    $"Classroom capacity cannot exceed {Constants.Classroom.MaxCapacity}."));
-            }
-
-            return Result.Success( new Classroom(id ?? Guid.NewGuid(), name, capacity));
+            return Result.Success( new Classroom(id ?? Guid.NewGuid(), name.Trim(), capacity));
         }
 
         public Result Update(string name, int capacity)
         {
             if (string.IsNullOrWhiteSpace(name))
-            {
                 return Result.Failure(Error.Create("Classroom.NameEmpty", "Classroom name cannot be empty."));
-            }
 
             name = name.Trim();
 
             if (name.Length > Constants.Classroom.NameMaxLength)
-            {
                 return Result.Failure(Error.Create(
                     "Classroom.NameTooLong",
                     $"Classroom name cannot exceed {Constants.Classroom.NameMaxLength} characters."));
-            }
 
             if (capacity < Constants.Classroom.MinCapacity)
-            {
                 return Result.Failure(Error.Create(
                     "Classroom.InvalidCapacity",
                     $"Classroom capacity must be at least {Constants.Classroom.MinCapacity}."));
-            }
 
             Name = name;
             Capacity = capacity;

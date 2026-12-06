@@ -1,6 +1,7 @@
 using API.Requests;
 using Application.AlertCommandsAndQueries.Commands.ReviewAlert;
 using Application.AlertCommandsAndQueries.Queries.GetAlertDetails;
+using Application.ProctorCommandsAndQueries.Queries.GetProctorPendingAlerts;
 using Asp.Versioning;
 using Domain.Enums;
 using Domain.Shared;
@@ -59,5 +60,20 @@ namespace API.Controllers
 
             return Ok(result);
         }
+        [HttpGet("pending-alerts-of-proctor")]
+        [Authorize(Roles = nameof(UserRole.Proctor))]
+        [ProducesResponseType(typeof(PaginateList<GetProctorPendingAlertsResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<ActionResult<PaginateList<GetProctorPendingAlertsResponse>>> GetMyPendingAlerts(
+        [FromQuery] GetProctorPendingAlertsRequest request,
+        CancellationToken cancellationToken = default)
+        {
+            Guid proctorId = User.GetUserId();
+            var query = request.BuildAdapter()
+                .AddParameters("ProctorId", proctorId)
+                .AdaptToType<GetProctorPendingAlertsQuery>();
+            return Ok(await _mediator.Send(query, cancellationToken));
+        }
+
     }
 }

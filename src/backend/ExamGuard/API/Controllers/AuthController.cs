@@ -15,6 +15,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Domain.Enums;
+using System.Net;
 
 
 namespace API.Controllers
@@ -244,54 +245,6 @@ namespace API.Controllers
             return Ok();
         }
 
-        /// <summary>
-        /// Confirms a user's email address using a verification token and user ID.
-        /// </summary>
-        /// <remarks>
-        /// Sample request:
-        ///
-        ///     GET /api/v1.0/Auth/confirm-email?userId=3fa85f64-5717-4562-b3fc-2c963f66afa6&amp;token=cfToken123Sample
-        ///
-        /// </remarks>
-        /// <param name="command">Query parameters containing the userId and confirmation token.</param>
-        /// <param name="cancellationToken">Cancellation token to observe while executing the request.</param>
-        /// <returns>A <see cref="Result"/> indicating success or failure of email confirmation.</returns>
-        /// <response code="200">
-        /// Email confirmed successfully.
-        /// 
-        /// Sample response:
-        /// <code>
-        /// {
-        ///   "isSuccess": true
-        /// }
-        /// </code>
-        /// </response>
-        /// <response code="400">
-        /// Confirmation failed due to an invalid or expired token, or invalid user ID.
-        /// 
-        /// Sample response:
-        /// <code>
-        /// {
-        ///   "isSuccess": false,
-        ///   "error": {
-        ///     "code": "Auth.InvalidToken",
-        ///     "message": "The email confirmation token is invalid or expired."
-        ///   }
-        /// }
-        /// </code>
-        /// </response>
-        [HttpGet]
-        [Route("confirm-email")]
-        [ProducesResponseType(200)]
-        [ProducesResponseType(typeof(Result), 400)]
-        public async Task<IActionResult> ConfirmEmail([FromQuery] ConfirmEmailCommand command, CancellationToken cancellationToken)
-        {
-            var result = await _mediator.Send(command, cancellationToken);
-            if (result.IsFail)
-                return BadRequest(result);
-
-            return Ok(result);
-        }
         
         /// <summary>
         /// Initiates the password reset process by emailing a password reset link/token.
@@ -471,6 +424,222 @@ namespace API.Controllers
 
             return Ok();
         }
+
+        /// <summary>
+        /// Confirms a user's email address using a verification token and user ID.
+        /// </summary>
+        /// <remarks>
+        /// Sample request:
+        ///
+        ///     GET /api/v1.0/Auth/confirm-email?userId=3fa85f64-5717-4562-b3fc-2c963f66afa6&amp;token=cfToken123Sample
+        ///
+        /// </remarks>
+        /// <param name="command">Query parameters containing the userId and confirmation token.</param>
+        /// <param name="cancellationToken">Cancellation token to observe while executing the request.</param>
+        /// <returns>A <see cref="Result"/> indicating success or failure of email confirmation.</returns>
+        /// <response code="200">
+        /// Email confirmed successfully.
+        /// 
+        /// Sample response:
+        /// <code>
+        /// {
+        ///   "isSuccess": true
+        /// }
+        /// </code>
+        /// </response>
+        /// <response code="400">
+        /// Confirmation failed due to an invalid or expired token, or invalid user ID.
+        /// 
+        /// Sample response:
+        /// <code>
+        /// {
+        ///   "isSuccess": false,
+        ///   "error": {
+        ///     "code": "Auth.InvalidToken",
+        ///     "message": "The email confirmation token is invalid or expired."
+        ///   }
+        /// }
+        /// </code>
+        /// </response>
+        [HttpGet]
+        [Route("confirm-email")]
+        [Produces("text/html")]
+        [ProducesResponseType(200)]
+        [ProducesResponseType(400)]
+        public async Task<IActionResult> ConfirmEmail([FromQuery] ConfirmEmailCommand command, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(command, cancellationToken);
+            if (result.IsFail)
+            {
+                string errorMessage = string.IsNullOrWhiteSpace(result.Error?.Code)
+                    ? "The email confirmation link is invalid or has expired."
+                    : result.Error.Code;
+
+                return new ContentResult
+                {
+                    Content = BuildConfirmEmailHtml(
+                        isSuccess: false,
+                        title: "Email Confirmation Failed",
+                        message: errorMessage),
+                    ContentType = "text/html; charset=utf-8",
+                    StatusCode = StatusCodes.Status400BadRequest
+                };
+            }
+
+            return new ContentResult
+            {
+                Content = BuildConfirmEmailHtml(
+                    isSuccess: true,
+                    title: "Email Confirmed",
+                    message: "Your email address has been verified successfully. You can now return to the ExamGuard app and sign in."),
+                ContentType = "text/html; charset=utf-8",
+                StatusCode = StatusCodes.Status200OK
+            };
+        }
+
+        private static string BuildConfirmEmailHtml(bool isSuccess, string title, string message)
+        {
+            string encodedTitle = WebUtility.HtmlEncode(title);
+            string encodedMessage = WebUtility.HtmlEncode(message);
+
+            string accentColor = isSuccess ? "#16a34a" : "#dc2626";
+            string iconBg = isSuccess ? "#dcfce7" : "#fee2e2";
+            string badgeBg = isSuccess ? "#f0fdf4" : "#fef2f2";
+            string badgeText = isSuccess ? "#15803d" : "#b91c1c";
+            string badgeLabel = isSuccess ? "Verified" : "Verification Error";
+
+            string iconSvg = isSuccess
+                ? @"<svg width=""32"" height=""32"" viewBox=""0 0 24 24"" fill=""none"" stroke=""#16a34a"" stroke-width=""2.5"" stroke-linecap=""round"" stroke-linejoin=""round"" aria-hidden=""true""><path d=""M20 6 9 17l-5-5""/></svg>"
+                : @"<svg width=""32"" height=""32"" viewBox=""0 0 24 24"" fill=""none"" stroke=""#dc2626"" stroke-width=""2.5"" stroke-linecap=""round"" stroke-linejoin=""round"" aria-hidden=""true""><circle cx=""12"" cy=""12"" r=""10""/><path d=""m15 9-6 6""/><path d=""m9 9 6 6""/></svg>";
+
+            string helperNote = isSuccess
+                ? "You may close this page now."
+                : "Please request a new confirmation email from the app or contact your administrator.";
+
+            return $@"<!DOCTYPE html>
+                    <html lang=""en"">
+                    <head>
+                        <meta charset=""UTF-8"">
+                        <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
+                        <title>{encodedTitle} - ExamGuard</title>
+                        <style>
+                            * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+                            body {{
+                                min-height: 100vh;
+                                min-height: 100dvh;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                padding: 20px 16px;
+                                background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+                                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+                                color: #0f172a;
+                                -webkit-font-smoothing: antialiased;
+                            }}
+                            .card {{
+                                width: 100%;
+                                max-width: 440px;
+                                background: #ffffff;
+                                border-radius: 16px;
+                                overflow: hidden;
+                                box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+                            }}
+                            .header {{
+                                background: #1e293b;
+                                padding: 20px 24px;
+                                text-align: center;
+                                border-bottom: 4px solid {accentColor};
+                            }}
+                            .brand {{
+                                font-size: 20px;
+                                font-weight: 700;
+                                color: #ffffff;
+                                letter-spacing: 0.4px;
+                            }}
+                            .content {{
+                                padding: 36px 28px 32px;
+                                text-align: center;
+                            }}
+                            .icon-wrap {{
+                                width: 64px;
+                                height: 64px;
+                                margin: 0 auto 20px;
+                                border-radius: 50%;
+                                background: {iconBg};
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                            }}
+                            .badge {{
+                                display: inline-block;
+                                background: {badgeBg};
+                                color: {badgeText};
+                                font-size: 12px;
+                                font-weight: 700;
+                                text-transform: uppercase;
+                                letter-spacing: 0.6px;
+                                padding: 5px 12px;
+                                border-radius: 999px;
+                                margin-bottom: 14px;
+                            }}
+                            h1 {{
+                                font-size: 22px;
+                                font-weight: 700;
+                                color: #0f172a;
+                                line-height: 1.3;
+                                margin-bottom: 12px;
+                            }}
+                            p.message {{
+                                font-size: 15px;
+                                line-height: 1.6;
+                                color: #475569;
+                                margin-bottom: 24px;
+                            }}
+                            .divider {{
+                                height: 1px;
+                                background: #e2e8f0;
+                                margin-bottom: 18px;
+                            }}
+                            p.note {{
+                                font-size: 13px;
+                                line-height: 1.5;
+                                color: #64748b;
+                            }}
+                            .footer {{
+                                background: #f8fafc;
+                                padding: 14px 24px;
+                                text-align: center;
+                                font-size: 12px;
+                                color: #94a3b8;
+                            }}
+                            @media (max-width: 480px) {{
+                                .content {{ padding: 28px 20px 24px; }}
+                                h1 {{ font-size: 20px; }}
+                                p.message {{ font-size: 14px; }}
+                            }}
+                        </style>
+                    </head>
+                    <body>
+                        <main class=""card"">
+                            <header class=""header"">
+                                <div class=""brand"">ExamGuard</div>
+                            </header>
+                            <section class=""content"">
+                                <div class=""icon-wrap"">{iconSvg}</div>
+                                <div class=""badge"">{badgeLabel}</div>
+                                <h1>{encodedTitle}</h1>
+                                <p class=""message"">{encodedMessage}</p>
+                                <div class=""divider""></div>
+                                <p class=""note"">{helperNote}</p>
+                            </section>
+                            <footer class=""footer"">
+                                &copy; ExamGuard Automated Exam Supervision System
+                            </footer>
+                        </main>
+                    </body>
+                    </html>";
+        }
+
 
     }
 }

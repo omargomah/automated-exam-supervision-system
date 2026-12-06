@@ -22,15 +22,6 @@ namespace API.Controllers
             _mediator = mediator;
         }
 
-        [HttpGet]
-        [Authorize(Roles = $"{nameof(UserRole.Supervisor)},{nameof(UserRole.ExamAdmin)}")]
-        [ProducesResponseType(typeof(PaginatedStudentsResponse), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(Result),StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<PaginatedStudentsResponse>> GetStudents(
-            [FromQuery] GetStudentsQuery query,
-            CancellationToken cancellationToken) =>
-            Ok(await _mediator.Send(query, cancellationToken));
-
         [HttpPost]
         [Authorize(Roles = $"{nameof(UserRole.Supervisor)},{nameof(UserRole.ExamAdmin)}")]
         [ProducesResponseType(typeof(Result), StatusCodes.Status201Created)]
@@ -44,5 +35,15 @@ namespace API.Controllers
                 ? Created()
                 : BadRequest(result);
         }
+
+        [HttpGet("all-students")]
+        [Authorize(Roles = $"{nameof(UserRole.Supervisor)},{nameof(UserRole.ExamAdmin)}")]
+        [ProducesResponseType(typeof(PaginatedStudentsResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Result), StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<PaginatedStudentsResponse>> GetStudents(
+        [FromQuery] GetStudentsQuery query,
+        CancellationToken cancellationToken) =>
+        Ok(await _mediator.Send(query, cancellationToken));
+
     }
 }
