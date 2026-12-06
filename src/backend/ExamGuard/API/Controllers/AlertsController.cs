@@ -24,7 +24,7 @@ namespace API.Controllers
         }
 
         [HttpGet("{alertId:guid}")]
-        [Authorize(Roles = nameof(UserRole.Supervisor))]
+        [Authorize(Roles = nameof(UserRole.Proctor))]
         [ProducesResponseType(typeof(Result<GetAlertDetailsResponse>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<Result<GetAlertDetailsResponse>>> GetAlertDetails(
@@ -37,7 +37,7 @@ namespace API.Controllers
         }
 
         [HttpPatch("{alertId:guid}/status")]
-        [Authorize(Roles = $"{nameof(UserRole.Supervisor)}")]
+        [Authorize(Roles = $"{nameof(UserRole.Proctor)}")]
         [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(Result), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -46,10 +46,10 @@ namespace API.Controllers
             [FromBody] UpdateAlertStatusRequest request,
             CancellationToken cancellationToken = default)
         {
-            Guid supervisorId = User.GetUserId();
+            Guid proctorId = User.GetUserId();
             var command = request.BuildAdapter()
                 .AddParameters("AlertId", alertId)
-                .AddParameters("ReviewerId", supervisorId)
+                .AddParameters("ReviewerId", proctorId)
                 .AdaptToType<ReviewAlertCommand>();
 
             Result result = await _mediator.Send(command, cancellationToken);
