@@ -8,6 +8,7 @@ using Application;
 using Asp.Versioning;
 using Asp.Versioning.ApiExplorer;
 using Infrastructure;
+using Infrastructure.Persistence.Seeding;
 using Mapster;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
@@ -19,7 +20,7 @@ namespace API
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             #region Serilog
             IConfiguration configuration = new ConfigurationBuilder()
@@ -107,6 +108,8 @@ namespace API
                 // Configure the HTTP request pipeline.
                 if (app.Environment.IsDevelopment())
                 {
+                    await app.Services.SeedDevelopmentDatabaseAsync();
+
                     app.MapOpenApi();
 
                     #region Swagger
@@ -134,7 +137,7 @@ namespace API
                 app.MapControllers();
                 app.MapHub<AlertHub>(AlertHubConstants.HubRoute);
 
-                app.Run();
+                await app.RunAsync();
 
             }
             catch (Exception ex)

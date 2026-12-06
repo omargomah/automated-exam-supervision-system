@@ -23,7 +23,7 @@ namespace Application.Mappings
             .Map(dest => dest.Email, src => src.Email)
             .Map(dest => dest.FName, src => src.FName)
             .Map(dest => dest.LName, src => src.LName)
-            .Map(dest => dest.UserRole, "UserRole");
+            .Map(dest => dest.UserRole, src => (UserRole) MapContext.Current.Parameters["UserRole"]);
 
             // Mapping from ApplicationUser to GetAllProctorResponse
             TypeAdapterConfig<ApplicationUser, GetAllProctorResponse>

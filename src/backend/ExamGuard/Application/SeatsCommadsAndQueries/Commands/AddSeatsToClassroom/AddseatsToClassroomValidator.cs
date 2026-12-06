@@ -1,4 +1,4 @@
-﻿using Domain.Interfaces.IRepositories;
+using Domain.Interfaces.IRepositories;
 using Domain.Shared;
 using FluentValidation;
 
@@ -36,6 +36,10 @@ namespace Application.SeatsCommadsAndQueries.Commands.AddSeatsToClassroom
                 .Must(seats => seats == null || seats.Select(s => s.Label).Distinct().Count() == seats.Count)
                 .WithMessage("Duplicate seat labels found in the request.");
 
+            RuleFor(c => c.Seats)
+                .Must(seats => seats == null || seats.Select(s => (s.X_Coordinate, s.Y_Coordinate)).Distinct().Count() == seats.Count)
+                .WithMessage("Duplicate seat coordinates (X, Y) found in the request.");
+
             RuleFor(c => c)
                 .CustomAsync(async (command, context, cancellationToken) =>
                 {
@@ -67,6 +71,22 @@ namespace Application.SeatsCommadsAndQueries.Commands.AddSeatsToClassroom
                     {
                         context.AddFailure("Seats",
                             $"Seat label(s) already exist in this classroom: {string.Join(", ", conflictingLabels)}.");
+                    }
+
+                    var existingCoordinates = classroom.Seats
+                        .Select(s => (s.X_Coordinate, s.Y_Coordinate))
+                        .ToHashSet();
+
+                    var conflictingCoordinates = command.Seats
+                        .Where(s => existingCoordinates.Contains((s.X_Coordinate, s.Y_Coordinate)))
+                        .Select(s => $"({s.X_Coordinate}, {s.Y_Coordinate})")
+                        .Distinct()
+                        .ToList();
+
+                    if (conflictingCoordinates.Count != 0)
+                    {
+                        context.AddFailure("Seats",
+                            $"Seat coordinate(s) already exist in this classroom: {string.Join(", ", conflictingCoordinates)}.");
                     }
                 });
         }

@@ -1,0 +1,50 @@
+========================================================================
+  EXAMGUARD DEVELOPMENT-ONLY SEEDED CREDENTIALS & DEVICE API KEYS
+========================================================================
+  Shared Dev Password : ExamGuard@Dev2026!
+
+  ExamAdmin sample accounts:
+    - nadine.mansour@examguard.test
+    - mostafa.gamal@examguard.test
+    - khaled.soliman@examguard.test
+  Supervisor sample accounts:
+    - hassan.soliman@examguard.test
+    - nour.kamel@examguard.test
+    - hossam.soliman@examguard.test
+  Proctor sample accounts:
+    - ibrahim.badr@examguard.test
+    - mostafa.hassan@examguard.test
+    - hana.gamal@examguard.test
+
+  Device Plain API Keys (stored as SHA-256 hashes in DB):
+    - [Camera       ] Hall A-101             (Online     ) Id=718c4461-ff36-4071-8c70-79042c1ecb02 Key=eg_dev_8038b5bea0600bf84a173efd1d8462c009ca918154357b0a
+    - [TelemetryNode] Hall A-101             (Online     ) Id=31dbe4c0-716c-49f0-805a-e1e6a92a586f Key=eg_dev_92b1fa06747c8eb987801810e04480ea1527eeee80d26451
+    - [Camera       ] Hall A-102             (Online     ) Id=50ee1544-5cc4-4dfd-b3ff-8a3dbbbe3076 Key=eg_dev_253577094e204bbdabd40dae11f2d59ab044950349af2886
+    - [TelemetryNode] Hall A-102             (Online     ) Id=c8538432-896f-407e-9f5f-334e0d0fd1b4 Key=eg_dev_963f0d8c1b69c04ca8e03f05846b67345a650c36d1d82251
+    - [Camera       ] Hall A-103             (Online     ) Id=cc398427-9d59-46d1-ae47-cca899a0e24f Key=eg_dev_543e3c3c6007750cf1f8b7e03d31906a4d61681296942bd8
+    - [TelemetryNode] Hall A-103             (Online     ) Id=fc27cfd8-bc83-4689-9a96-31f219bef6f0 Key=eg_dev_cfef4a1c503fbe1dbc37dc2c83eba16a32148bb486f728d5
+    - [Camera       ] Hall B-201             (Online     ) Id=781338e1-23ab-411f-b322-148589a247a4 Key=eg_dev_a1e8706f0fbac013640f91182bf0a0b9f8c281fab33ec975
+    - [TelemetryNode] Hall B-201             (Online     ) Id=dac9a786-6294-43b6-9699-141e213215f3 Key=eg_dev_a764809f23a7d7c6757a67ce4e0e0177c9c8745a883f4173
+    - [Camera       ] Hall B-202             (Online     ) Id=03e32fab-7841-44d4-bb17-8f1440dd00e1 Key=eg_dev_d2bbc3762e21631ffaa868563f734067ba52b67539eaaab4
+    - [TelemetryNode] Hall B-202             (Online     ) Id=20d881a5-3dcd-4c45-a75d-c5089c59c05b Key=eg_dev_82ea75551b3e68220dcd67e36197531748d4a5a5aa375587
+    - [Camera       ] Lecture Room B-204     (Online     ) Id=6b0de11e-b14c-4526-96c1-f2eda3da8abe Key=eg_dev_0c9f3688cb39e8110ff6ab36edcadf6a003432a6d98458ba
+    - [TelemetryNode] Lecture Room B-204     (Online     ) Id=8e6f71e7-99c4-4842-9dea-b4802bc61afb Key=eg_dev_5ef116040fd44b95ee487b07df56d3e456d46aeb1c297df4
+    - [Camera       ] Lecture Room C-301     (Online     ) Id=e6ac1d61-82a0-4b04-a700-9e25bfeff8ec Key=eg_dev_3ba57605aeae88467b256d47d20cff2260a1fe82636220dd
+    - [TelemetryNode] Lecture Room C-301     (Online     ) Id=8534b011-467a-41b3-a090-48fdc1bfec73 Key=eg_dev_c182afeece46347321c96a5d45e640bf348bb9e98b124ad4
+    - [Camera       ] Lecture Room C-302     (Online     ) Id=6a3f8856-ab42-48a3-bd85-42e6f8330067 Key=eg_dev_488b7a2afb90d98499a7ec2cd858acdf38d4b04395c41bbb
+    - [TelemetryNode] Lecture Room C-302     (Online     ) Id=4639aa6f-729f-4f0c-a42f-b7aadab38971 Key=eg_dev_c22fd667f4d2af37dba643cb097790efe5c49df914e6dcdf
+    - [Camera       ] Lab 1                  (Online     ) Id=e53ae191-6f19-4bce-8103-f0d33d44d33c Key=eg_dev_d9b0b761073e836fbf6c3961021da5d53df4fdb169142f5c
+    - [TelemetryNode] Lab 1                  (Online     ) Id=3107a61f-50af-4562-b0c2-fa178f80ff5a Key=eg_dev_53af007ec2aadc53f78d431a4d309c23d30c9d3e2eecc81f
+    - [Camera       ] Lab 2                  (Online     ) Id=01497d27-c2a2-4f44-b81f-3c83e96b4f0d Key=eg_dev_c7bb1fe92a75c5815b41b48f83f1fcc25d0e0b8f61bbefc4
+    - [TelemetryNode] Lab 2                  (Online     ) Id=01501c88-9f3a-40a3-9365-547ed71bb628 Key=eg_dev_8e9508921df166e6e1b6068af32981c7c2bf0c7b0d9fe20f
+    - [Camera       ] Lab 3                  (Online     ) Id=ba872f54-444c-4930-929a-8fe297c29150 Key=eg_dev_dae120e138bd0ccc5b889be0bcef3d4f4da8a13bf6386ae5
+    - [TelemetryNode] Lab 3                  (Online     ) Id=2fc6453c-4e2c-44da-a4cf-ada708cbb0cb Key=eg_dev_c79efce24853efb3f9b73cd185ad23aa3a2e6b8da00bd381
+    - [Camera       ] Lab 4                  (Online     ) Id=8ae8997f-018f-4f2b-8f23-7ba83f71ac05 Key=eg_dev_bd2e64fda719a2773a56711e0fe91234ac2dc337007dc8fa
+    - [TelemetryNode] Lab 4                  (Online     ) Id=4fff226f-446d-45f1-b520-c41d1d65d119 Key=eg_dev_90bb09ff57e9bccb7a251aeff10bdf14c4962e3c059a501c
+    - [Camera       ] Seminar Room D-101     (Online     ) Id=5de3572a-45c7-4404-86e6-84cdef2f0b1f Key=eg_dev_36e172479b8040656a7f165d9978e36cb45395c4f845bb21
+    - [TelemetryNode] Seminar Room D-101     (Offline    ) Id=e8f56a0e-e64c-4aa0-b425-b3a24e469528 Key=eg_dev_223be699bd78f66bedc87577752ff9e5b48471f5827b4cb3
+    - [Camera       ] Main Hall E-01         (Offline    ) Id=9a8044ad-7f17-4212-9c1a-6585ce288dfa Key=eg_dev_88b2058b23f1265163794459ccac0620f2abb06df53f239b
+    - [TelemetryNode] Main Hall E-01         (Online     ) Id=f08faa37-17b3-4d11-ab61-955b07f5437a Key=eg_dev_43c0492c61a6ef32d735c6f1dfc9d64f2511b6b48be8d86a
+    - [Camera       ] Engineering Hall F-105 (Maintenance) Id=5f785841-1078-4618-9569-7b0575435787 Key=eg_dev_d490d09c46cc498e69ace031dd2402d25526f477402f12e2
+    - [TelemetryNode] Engineering Hall F-105 (Maintenance) Id=c2dde272-31bd-4a12-8a7b-8f925b3f1d53 Key=eg_dev_1ecf2d6de6545be7df57d1d653ec0beb388733e9a472000e
+========================================================================

@@ -5,6 +5,7 @@ using Infrastructure.Identity;
 using Infrastructure.Options;
 using Infrastructure.Persistence.Data;
 using Infrastructure.Persistence.Repositories;
+using Infrastructure.Persistence.Seeding;
 using Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -108,6 +109,8 @@ namespace Infrastructure
             services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 
             #endregion
+
+            services.AddScoped<DevDatabaseSeeder>();
 
             return services;
         }

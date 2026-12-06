@@ -1,14 +1,18 @@
-﻿using Application.ClassroomCommandsAndQueries.Commands.CreateClassroom;
+using Application.ClassroomCommandsAndQueries.Commands.CreateClassroom;
 using Application.SeatsCommadsAndQueries.Commands.AddSeatsToClassroom;
+using Asp.Versioning;
 using Domain.Enums;
 using Domain.Shared;
+using Mapster;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
-    [Route("api/Classrooms")]
+    [Route("api/v{version:apiVersion}/Classroom")]
     [ApiController]
+    [ApiVersion("1.0")]
+
     public class ClassRoomController : ControllerBase
     {
         private readonly IMediator _mediator;
@@ -41,7 +45,9 @@ namespace API.Controllers
             [FromBody] List<SeatDto> seats,
             CancellationToken cancellationToken)
         {
-            var command = new AddSeatsToClassroomCommand(classroomId, seats);
+            var command = seats.BuildAdapter()
+                .AddParameters("ClassroomId", classroomId)
+                .AdaptToType<AddSeatsToClassroomCommand>();
             var result = await _mediator.Send(command, cancellationToken);
 
             if (result.IsFail)
