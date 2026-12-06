@@ -1,5 +1,7 @@
+using API.Hubs;
 using API.Services;
 using Application.IServices;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace API.Extensions
 {
@@ -9,6 +11,32 @@ namespace API.Extensions
         {
             services.AddSignalR();
             services.AddScoped<IAlertNotifier, SignalRAlertNotifier>();
+
+            services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
+            {
+                options.Events ??= new JwtBearerEvents();
+                var existingOnMessageReceived = options.Events.OnMessageReceived;
+
+                options.Events.OnMessageReceived = async context =>
+                {
+                    if (existingOnMessageReceived is not null)
+                    {
+                        await existingOnMessageReceived(context);
+                    }
+
+                    if (string.IsNullOrEmpty(context.Token))
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+                        var path = context.HttpContext.Request.Path;
+
+                        if (!string.IsNullOrEmpty(accessToken) &&
+                            path.StartsWithSegments(AlertHubConstants.HubRoute))
+                        {
+                            context.Token = accessToken;
+                        }
+                    }
+                };
+            });
 
             return services;
         }
