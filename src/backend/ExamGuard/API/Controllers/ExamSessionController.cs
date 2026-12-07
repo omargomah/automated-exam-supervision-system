@@ -1,4 +1,5 @@
 ﻿using API.Requests;
+using Application.ExamSessionCommandsAndQueries.Commands.AddStudentsToExamSession;
 using Application.ExamSessionCommandsAndQueries.Commands.CreateExamSession;
 using Application.ExamSessionCommandsAndQueries.Queries.GetAllExamSessions;
 using Application.ProctorCommandsAndQueries.Queries.GetAllProctors;
@@ -40,6 +41,33 @@ namespace API.Controllers
                 return Created();
 
             return BadRequest(result);
+        }
+
+        [HttpPost("{examSessionId:guid}/students")]
+        [ProducesResponseType(typeof(Result<List<Guid>>), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(Result), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(Result), StatusCodes.Status404NotFound)]
+        [Authorize(Roles = $"{nameof(UserRole.Supervisor)},{nameof(UserRole.ExamAdmin)}")]
+        public async Task<IActionResult> AddStudentsToExamSession(
+            [FromRoute] Guid examSessionId,
+            [FromBody] List<ExamSessionStudentDto> students,
+            CancellationToken cancellationToken)
+        {
+            var command = students.BuildAdapter()
+                .AddParameters("ExamSessionId", examSessionId)
+                .AdaptToType<AddStudentsToExamSessionCommand>();
+
+            var result = await _mediator.Send(command, cancellationToken);
+
+            if (result.IsFail)
+            {
+                if (result.Error!.Code == "ExamSession.NotFound")
+                    return NotFound(result);
+
+                return BadRequest(result);
+            }
+
+            return StatusCode(StatusCodes.Status201Created, result);
         }
 
         [HttpGet]

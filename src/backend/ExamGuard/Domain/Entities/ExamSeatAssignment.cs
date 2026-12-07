@@ -11,7 +11,7 @@ namespace Domain.Entities
             Guid id,
             Guid examSessionId,
             Guid studentId,
-            Guid seatId) : base(id)
+            Guid? seatId) : base(id)
         {
             ExamSessionId = examSessionId;
             StudentId = studentId;
@@ -20,16 +20,16 @@ namespace Domain.Entities
 
         public Guid ExamSessionId { get; private set; }
         public Guid StudentId { get; private set; }
-        public Guid SeatId { get; private set; }
+        public Guid? SeatId { get; private set; }
 
         public ExamSession ExamSession { get; private set; } = null!;
         public Student Student { get; private set; } = null!;
-        public Seat Seat { get; private set; } = null!;
+        public Seat? Seat { get; private set; }
 
         public static Result<ExamSeatAssignment> Create(
             Guid examSessionId,
             Guid studentId,
-            Guid seatId,
+            Guid? seatId = null,
             Guid? id = null)
         {
             if (examSessionId == Guid.Empty)
@@ -46,7 +46,7 @@ namespace Domain.Entities
                     "Student ID cannot be empty."));
             }
 
-            if (seatId == Guid.Empty)
+            if (seatId.HasValue && seatId.Value == Guid.Empty)
             {
                 return Result.Failure<ExamSeatAssignment>(Error.Create(
                     "ExamSeatAssignment.EmptySeatId",
@@ -60,9 +60,9 @@ namespace Domain.Entities
                 seatId));
         }
 
-        public Result ReassignSeat(Guid newSeatId)
+        public Result ReassignSeat(Guid? newSeatId)
         {
-            if (newSeatId == Guid.Empty)
+            if (newSeatId.HasValue && newSeatId.Value == Guid.Empty)
             {
                 return Result.Failure(Error.Create(
                     "ExamSeatAssignment.EmptySeatId",

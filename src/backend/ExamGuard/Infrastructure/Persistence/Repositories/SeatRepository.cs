@@ -23,5 +23,16 @@ namespace Infrastructure.Persistence.Repositories
             !await _set.AnyAsync(
                 s => s.ClassroomId == classroomId && s.Label == label && (!excludeSeatId.HasValue || s.Id != excludeSeatId.Value),
                 cancellationToken);
+
+        //public async Task<IReadOnlyList<Seat>> GetByIdsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default)
+        //{
+        //    var idList = ids.Distinct().ToList();
+        //    if (idList.Count == 0)
+        //        return Array.Empty<Seat>();
+
+        //    return await _set
+        //        .Where(s => idList.Contains(s.Id))
+        //        .ToListAsync(cancellationToken);
+        //}
     }
 }
