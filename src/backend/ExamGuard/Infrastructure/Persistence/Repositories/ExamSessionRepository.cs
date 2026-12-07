@@ -19,6 +19,11 @@ namespace Infrastructure.Persistence.Repositories
                       .Include(es => es.ExamSeatAssignments)
                       .SingleOrDefaultAsync(es => es.Id == id, cancellationToken);
 
+        //public async Task<ExamSession?> GetWithClassroomAndAssignmentsAsync(Guid id, CancellationToken cancellationToken = default) =>
+        //    await _set.Include(es => es.Classroom)
+        //              .Include(es => es.ExamSeatAssignments)
+        //              .SingleOrDefaultAsync(es => es.Id == id, cancellationToken);
+
         public async Task<IReadOnlyList<ExamSession>> GetByClassroomIdAsync(Guid classroomId, CancellationToken cancellationToken = default) =>
             await _set.Where(es => es.ClassroomId == classroomId).ToListAsync(cancellationToken);
 

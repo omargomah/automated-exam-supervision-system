@@ -17,13 +17,14 @@ namespace Infrastructure.Persistence.Configurations
                 .IsRequired();
 
             builder.Property(esa => esa.SeatId)
-                .IsRequired();
+                .IsRequired(false);
 
             builder.HasIndex(esa => new { esa.ExamSessionId, esa.StudentId })
                 .IsUnique();
 
             builder.HasIndex(esa => new { esa.ExamSessionId, esa.SeatId })
-                .IsUnique();
+                .IsUnique()
+                .HasFilter("[SeatId] IS NOT NULL");
 
             builder.HasIndex(esa => esa.StudentId);
 
@@ -40,6 +41,7 @@ namespace Infrastructure.Persistence.Configurations
             builder.HasOne(esa => esa.Seat)
                 .WithMany(s => s.ExamSeatAssignments)
                 .HasForeignKey(esa => esa.SeatId)
+                .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

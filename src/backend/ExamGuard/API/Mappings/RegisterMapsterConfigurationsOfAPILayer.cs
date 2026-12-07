@@ -1,6 +1,7 @@
 using API.Requests;
 using Application.AlertCommandsAndQueries.Commands.ReviewAlert;
 using Application.Auth.CreateUserCommand;
+using Application.ExamSessionCommandsAndQueries.Commands.AddStudentsToExamSession;
 using Application.ExamSessionCommandsAndQueries.Commands.CreateExamSession;
 using Application.ProctorCommandsAndQueries.Queries.GetProctorActiveExamSessions;
 using Application.ProctorCommandsAndQueries.Queries.GetProctorPendingAlerts;
@@ -48,6 +49,11 @@ namespace API.Mappings
                 .NewConfig()
                 .Map(dest => dest.ClassroomId, src => (Guid) MapContext.Current.Parameters["ClassroomId"])
                 .Map(dest => dest.Seats, src => src);
+
+            TypeAdapterConfig<List<ExamSessionStudentDto>, AddStudentsToExamSessionCommand>
+                .NewConfig()
+                .Map(dest => dest.ExamSessionId, src => (Guid) MapContext.Current!.Parameters["ExamSessionId"])
+                .Map(dest => dest.Students, src => src);
         }
     }
 }

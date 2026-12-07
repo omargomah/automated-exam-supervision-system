@@ -226,7 +226,7 @@ namespace Infrastructure.Migrations
                     b.Property<Guid>("ExamSessionId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("SeatId")
+                    b.Property<Guid?>("SeatId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("StudentId")
@@ -239,7 +239,8 @@ namespace Infrastructure.Migrations
                     b.HasIndex("StudentId");
 
                     b.HasIndex("ExamSessionId", "SeatId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[SeatId] IS NOT NULL");
 
                     b.HasIndex("ExamSessionId", "StudentId")
                         .IsUnique();
@@ -764,8 +765,7 @@ namespace Infrastructure.Migrations
                     b.HasOne("Domain.Entities.Seat", "Seat")
                         .WithMany("ExamSeatAssignments")
                         .HasForeignKey("SeatId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Domain.Entities.Student", "Student")
                         .WithMany("ExamSeatAssignments")
