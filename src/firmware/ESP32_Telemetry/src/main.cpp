@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <Network.h>
 #include "config.h"
 #include "wifi_manager.h"
 #include "audio_telemetry.h"
