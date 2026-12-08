@@ -5,9 +5,8 @@
 #include "rf_ble_sniffer.h"
 #include "telemetry_publisher.h"
 
-// Timing intervals (in milliseconds)
+// Timing tracker (TELEMETRY_INTERVAL_MS is defined in config.h)
 unsigned long lastTelemetryRun = 0;
-const unsigned long TELEMETRY_INTERVAL_MS = 10000; // Run detection and publish every 10 seconds
 
 void setup() {
     Serial.begin(SERIAL_BAUD_RATE);
@@ -19,8 +18,9 @@ void setup() {
     Serial.println("=================================");
 
     initWiFi(WIFI_SSID, WIFI_PASS);
-    initAudioSensor(AUDIO_PIN);
-    initRFSniffer(RF_PIN);
+    initAudioSensor(I2S_WS_PIN, I2S_SCK_PIN, I2S_SD_PIN);
+    startAudioMonitoringTask();
+    //initRFSniffer(RF_PIN);
     initBLEScanner();
     initTelemetryPublisher();
 
@@ -42,20 +42,27 @@ void loop() {
         Serial.println("[STATUS] Executing scheduled sensor scan cycle...");
 
         // Read Sensors
-        float audioVoltage = readAudioPeakVoltage(AUDIO_PIN, AUDIO_SAMPLE_WINDOW_MS);
-        float rfVoltage = readRFPeakVoltage(RF_PIN);
+        AudioWindowStats audioStats = consumeAudioWindowStats();
+        //float rfVoltage = readRFPeakVoltage(RF_PIN);
         int nearbyBLECount = scanBLEDevicesInProximity(BLE_SCAN_DURATION_S, BLE_RSSI_PROXIMITY_THRESHOLD);
         int suspiciousAPs = scanAndGetSuspiciousAPCount();
 
-        // Assemble Telemetry Payload
+        Serial.printf("[AUDIO] 10s Peak: %.4f V | Floor: %.4f V | Thresh: %.4f V | Spikes: %u\n",
+                      audioStats.peakRms, audioStats.noiseFloor, audioStats.currentThreshold, audioStats.anomalyCount);
+
+        // Assemble Telemetry Payload matching Backend API Contract
         TelemetryData telemetry;
-        telemetry.roomId = ROOM_ID;
-        telemetry.rfVoltage = rfVoltage;
-        telemetry.soundPeakVoltage = audioVoltage;
+        telemetry.deviceId = DEVICE_ID;
+        telemetry.hashKey = DEVICE_HASH_KEY;
+        telemetry.soundLevel = audioStats.peakRms;
+        telemetry.soundThreshold = audioStats.currentThreshold;
+        telemetry.soundNoiseFloor = audioStats.noiseFloor;
+        telemetry.acousticSpikeCount = audioStats.anomalyCount;
+        telemetry.rfLevel = 0.0f; // Replace with rfVoltage once RF peak detector is re-enabled
         telemetry.bleDeviceCount = nearbyBLECount;
+        telemetry.suspiciousApCount = suspiciousAPs;
         telemetry.wifiConnected = (WiFi.status() == WL_CONNECTED);
         telemetry.wifiRssi = telemetry.wifiConnected ? WiFi.RSSI() : 0;
-        telemetry.suspiciousAPCount = suspiciousAPs;
 
         // Transmit Payload to ASP.NET Core API Gateway
         publishTelemetry(API_INGEST_ENDPOINT, telemetry);
