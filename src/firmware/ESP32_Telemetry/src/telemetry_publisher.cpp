@@ -12,15 +12,19 @@ bool publishTelemetry(const char* apiEndpoint, const TelemetryData& data) {
         return false;
     }
 
-    // Allocate JSON document buffer
-    StaticJsonDocument<256> doc;
-    doc["roomId"] = data.roomId;
-    doc["rfVoltage"] = data.rfVoltage;
-    doc["soundPeakVoltage"] = data.soundPeakVoltage;
+    // Allocate JSON document buffer (512 bytes safely fits all 11 fields)
+    StaticJsonDocument<512> doc;
+    doc["deviceId"] = data.deviceId;
+    doc["hashKey"] = data.hashKey;
+    doc["soundLevel"] = data.soundLevel;
+    doc["soundThreshold"] = data.soundThreshold;
+    doc["soundNoiseFloor"] = data.soundNoiseFloor;
+    doc["acousticSpikeCount"] = data.acousticSpikeCount;
+    doc["rfLevel"] = data.rfLevel;
     doc["bleDeviceCount"] = data.bleDeviceCount;
+    doc["suspiciousApCount"] = data.suspiciousApCount;
     doc["wifiConnected"] = data.wifiConnected;
     doc["wifiRssi"] = data.wifiRssi;
-    doc["suspiciousAPCount"] = data.suspiciousAPCount;
 
     String jsonPayload;
     serializeJson(doc, jsonPayload);
