@@ -1,4 +1,5 @@
 ﻿using API.Requests;
+using Application.ExamSessionCommandsAndQueries.Commands.AddProctorToExamSession;
 using Application.ExamSessionCommandsAndQueries.Commands.CreateExamSession;
 using Application.ExamSessionCommandsAndQueries.Queries.GetAllExamSessions;
 using Application.ProctorCommandsAndQueries.Queries.GetAllProctors;
@@ -62,6 +63,38 @@ namespace API.Controllers
                 .AddParameters("ProctorId", proctorId)
                 .AdaptToType<GetProctorActiveExamSessionsQuery>();
             return Ok(await _mediator.Send(query, cancellationToken));
+        }
+
+        [HttpPost("{examSessionId:guid}/proctors")]
+        [Authorize(Roles = $"{nameof(UserRole.Supervisor)},{nameof(UserRole.ExamAdmin)}")]
+        [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Result), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(Result), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Result), StatusCodes.Status409Conflict)]
+        public async Task<IActionResult> AddProctorToExamSession(
+            [FromRoute] Guid examSessionId,
+            [FromBody] AddProctorToExamSessionRequest request,
+            CancellationToken cancellationToken)
+        {
+            var command = request.BuildAdapter()
+                .AddParameters("ExamSessionId", examSessionId)
+                .AdaptToType<AddProctorToExamSessionCommand>();
+
+            Result result = await _mediator.Send(command, cancellationToken);
+
+            if (result.IsFail)
+            {
+                return result.Error!.Code switch
+                {
+                    "ExamSession.NotFound" or "Proctor.NotFound" => NotFound(result),
+                    "ExamSession.ProctorAlreadyAssigned"
+                        or "ExamSession.ProctorScheduleConflict"
+                        or "ExamSession.ProctorAlreadyAssignedToAnotherSession" => Conflict(result),
+                    _ => BadRequest(result)
+                };
+            }
+
+            return Ok(result);
         }
 
     }

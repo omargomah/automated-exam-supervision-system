@@ -6,5 +6,6 @@ namespace Domain.Interfaces.IRepositories
     {
         Task<ApplicationUser?> GetByEmailAsync(string email, CancellationToken cancellationToken = default);
         Task<IQueryable<Guid>> GetIdsOfAllProctorsAsync(CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<ApplicationUser>> GetUsersWithExamSessionByIdsAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default);
     }
 }
