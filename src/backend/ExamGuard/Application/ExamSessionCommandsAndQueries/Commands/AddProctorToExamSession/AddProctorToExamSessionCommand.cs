@@ -5,5 +5,5 @@ namespace Application.ExamSessionCommandsAndQueries.Commands.AddProctorToExamSes
 {
     public sealed record AddProctorToExamSessionCommand(
         Guid ExamSessionId,
-        List<Guid> ProctorIds) : IRequest<Result>;
+        Guid ProctorId) : IRequest<Result>;
 }

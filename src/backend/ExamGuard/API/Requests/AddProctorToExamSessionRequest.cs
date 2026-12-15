@@ -1,4 +1,4 @@
 namespace API.Requests
 {
-    public sealed record AddProctorToExamSessionRequest(List<Guid> ProctorIds);
+    public sealed record AddProctorToExamSessionRequest(Guid ProctorId);
 }

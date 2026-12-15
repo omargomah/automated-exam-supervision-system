@@ -52,8 +52,7 @@ namespace API.Mappings
 
             TypeAdapterConfig<AddProctorToExamSessionRequest, AddProctorToExamSessionCommand>
                 .NewConfig()
-                .Map(dest => dest.ExamSessionId, src => (Guid) MapContext.Current.Parameters["ExamSessionId"])
-                .Map(dest => dest.ProctorIds, src => src.ProctorIds ?? new List<Guid>());
+                .Map(dest => dest.ExamSessionId, src => (Guid) MapContext.Current.Parameters["ExamSessionId"]);
         }
     }
 }
