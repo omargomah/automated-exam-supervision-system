@@ -7,13 +7,17 @@
 #include <ArduinoJson.h>
 
 struct TelemetryData {
-    const char* roomId;
-    float rfVoltage;
-    float soundPeakVoltage;
+    const char* deviceId;
+    const char* hashKey;
+    float soundLevel;
+    float soundThreshold;
+    float soundNoiseFloor;
+    uint16_t acousticSpikeCount;
+    float rfLevel;
     int bleDeviceCount;
-    bool wifiConnected; // Added
-    int wifiRssi;       // Added
-    int suspiciousAPCount;  // Added
+    int suspiciousApCount;
+    bool wifiConnected;
+    int wifiRssi;
 };
 
 void initTelemetryPublisher();
