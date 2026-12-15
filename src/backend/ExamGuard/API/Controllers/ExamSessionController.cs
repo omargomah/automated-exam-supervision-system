@@ -1,4 +1,5 @@
 ﻿using API.Requests;
+using Application.ExamSessionCommandsAndQueries.Commands.AddStudentToExamSession;
 using Application.ExamSessionCommandsAndQueries.Commands.CreateExamSession;
 using Application.ExamSessionCommandsAndQueries.Queries.GetAllExamSessions;
 using Application.ProctorCommandsAndQueries.Queries.GetAllProctors;
@@ -62,6 +63,24 @@ namespace API.Controllers
                 .AddParameters("ProctorId", proctorId)
                 .AdaptToType<GetProctorActiveExamSessionsQuery>();
             return Ok(await _mediator.Send(query, cancellationToken));
+        }
+
+        [HttpPost("{examSessionId:guid}/students")]
+        [Authorize(Roles = $"{nameof(UserRole.Supervisor)},{nameof(UserRole.ExamAdmin)}")]
+        [ProducesResponseType(typeof(Result<Guid>), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(Result), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> AddStudentToExamSession(
+            [FromRoute] Guid examSessionId,
+            [FromBody] AddStudentToExamSessionRequest request,
+            CancellationToken cancellationToken)
+        {
+            var command = new AddStudentToExamSessionCommand(examSessionId, request.StudentId, request.SeatId);
+            var result = await _mediator.Send(command, cancellationToken);
+
+            if (result.IsFail)
+                return BadRequest(result);
+
+            return StatusCode(StatusCodes.Status201Created, result);
         }
 
     }
