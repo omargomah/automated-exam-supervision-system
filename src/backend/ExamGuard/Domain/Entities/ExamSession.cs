@@ -155,5 +155,57 @@ namespace Domain.Entities
             ClassroomStaffEmail = emailResult.Value!.Value;
             return Result.Success();
         }
+
+        public Result AddProctor(ApplicationUser proctor)
+        {
+            if (proctor is null)
+            {
+                return Result.Failure(Error.Create("ExamSession.ProctorNull", "Proctor cannot be null."));
+            }
+
+            if (Status == ExamSessionStatus.Completed)
+            {
+                return Result.Failure(Error.Create("ExamSession.AlreadyCompleted", "Cannot assign proctors to a completed exam session."));
+            }
+
+            if (_proctors.Any(p => p.Id == proctor.Id) || proctor.ExamSessionId == Id)
+            {
+                return Result.Failure(Error.Create(
+                    "ExamSession.ProctorAlreadyAssigned",
+                    $"Proctor '{proctor.FullName}' ({proctor.Id}) is already assigned to this exam session."));
+            }
+
+            if (proctor.ExamSessionId.HasValue && proctor.ExamSessionId.Value != Id)
+            {
+                var otherSession = proctor.ExamSession;
+                if (otherSession is not null)
+                {
+                    if (otherSession.Status != ExamSessionStatus.Completed &&
+                        StartTime < otherSession.EndTime &&
+                        EndTime > otherSession.StartTime)
+                    {
+                        return Result.Failure(Error.Create(
+                            "ExamSession.ProctorScheduleConflict",
+                            $"Proctor '{proctor.FullName}' ({proctor.Id}) is already assigned to another exam session ('{otherSession.Title}') at the same time."));
+                    }
+
+                    if (otherSession.Status != ExamSessionStatus.Completed)
+                    {
+                        return Result.Failure(Error.Create(
+                            "ExamSession.ProctorAlreadyAssignedToAnotherSession",
+                            $"Proctor '{proctor.FullName}' ({proctor.Id}) is already assigned to another active or scheduled exam session ('{otherSession.Title}')."));
+                    }
+                }
+                else
+                {
+                    return Result.Failure(Error.Create(
+                        "ExamSession.ProctorAlreadyAssignedToAnotherSession",
+                        $"Proctor '{proctor.FullName}' ({proctor.Id}) is already assigned to another exam session."));
+                }
+            }
+
+            _proctors.Add(proctor);
+            return Result.Success();
+        }
     }
 }

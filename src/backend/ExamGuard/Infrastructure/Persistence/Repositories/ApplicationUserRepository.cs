@@ -23,6 +23,13 @@ namespace Infrastructure.Persistence.Repositories
                             );            
         }
 
+        public async Task<IReadOnlyList<ApplicationUser>> GetUsersWithExamSessionByIdsAsync(
+            IReadOnlyCollection<Guid> userIds,
+            CancellationToken cancellationToken = default) =>
+            await _set.Include(u => u.ExamSession)
+                      .Where(u => userIds.Contains(u.Id))
+                      .ToListAsync(cancellationToken);
+
         public async Task<ApplicationUser?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
         {
             var emailVoResult = Email.Create(email);

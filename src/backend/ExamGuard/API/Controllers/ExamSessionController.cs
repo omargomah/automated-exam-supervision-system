@@ -1,5 +1,6 @@
 ﻿using API.Requests;
 using Application.ExamSessionCommandsAndQueries.Commands.AddStudentToExamSession;
+using Application.ExamSessionCommandsAndQueries.Commands.AddProctorToExamSession;
 using Application.ExamSessionCommandsAndQueries.Commands.CreateExamSession;
 using Application.ExamSessionCommandsAndQueries.Queries.GetAllExamSessions;
 using Application.ProctorCommandsAndQueries.Queries.GetAllProctors;
@@ -65,7 +66,7 @@ namespace API.Controllers
             return Ok(await _mediator.Send(query, cancellationToken));
         }
 
-        [HttpPost("{examSessionId:guid}/students")]
+        [HttpPost("{examSessionId:guid}/add-student")]
         [Authorize(Roles = $"{nameof(UserRole.Supervisor)},{nameof(UserRole.ExamAdmin)}")]
         [ProducesResponseType(typeof(Result<Guid>), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(Result), StatusCodes.Status400BadRequest)]
@@ -76,11 +77,30 @@ namespace API.Controllers
         {
             var command = new AddStudentToExamSessionCommand(examSessionId, request.StudentId, request.SeatId);
             var result = await _mediator.Send(command, cancellationToken);
-
             if (result.IsFail)
                 return BadRequest(result);
 
             return StatusCode(StatusCodes.Status201Created, result);
+        }
+        [HttpPost("{examSessionId:guid}/add-proctor")]
+        [Authorize(Roles = $"{nameof(UserRole.Supervisor)},{nameof(UserRole.ExamAdmin)}")]
+        [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Result), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> AddProctorToExamSession(
+            [FromRoute] Guid examSessionId,
+            [FromBody] AddProctorToExamSessionRequest request,
+            CancellationToken cancellationToken)
+        {
+            var command = request.BuildAdapter()
+                .AddParameters("ExamSessionId", examSessionId)
+                .AdaptToType<AddProctorToExamSessionCommand>();
+
+            Result result = await _mediator.Send(command, cancellationToken);
+
+            if (result.IsFail)
+                return BadRequest(result);
+
+            return Ok(result);
         }
 
     }
