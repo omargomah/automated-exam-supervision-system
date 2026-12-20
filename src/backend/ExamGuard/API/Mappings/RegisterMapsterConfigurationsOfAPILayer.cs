@@ -6,6 +6,7 @@ using Application.ExamSessionCommandsAndQueries.Commands.CreateExamSession;
 using Application.ProctorCommandsAndQueries.Queries.GetProctorActiveExamSessions;
 using Application.ProctorCommandsAndQueries.Queries.GetProctorPendingAlerts;
 using Application.SeatsCommadsAndQueries.Commands.AddSeatsToClassroom;
+using Application.TelemetryCommandsAndQueries.Commands.IngestTelemetry;
 using Domain.Enums;
 using Mapster;
 
@@ -53,6 +54,10 @@ namespace API.Mappings
             TypeAdapterConfig<AddProctorToExamSessionRequest, AddProctorToExamSessionCommand>
                 .NewConfig()
                 .Map(dest => dest.ExamSessionId, src => (Guid) MapContext.Current.Parameters["ExamSessionId"]);
+
+            TypeAdapterConfig<IngestTelemetryRequest, IngestTelemetryCommand>
+                .NewConfig()
+                .Map(dest => dest.RemoteIpAddress, src => MapContext.Current.Parameters["RemoteIpAddress"] as string);
         }
     }
 }
