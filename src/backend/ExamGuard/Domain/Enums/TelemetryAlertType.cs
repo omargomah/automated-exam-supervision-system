@@ -4,6 +4,8 @@ namespace Domain.Enums
     {
         RfSpike = 1,
         AcousticAnomaly = 2,
-        FusedRisk = 3
+        FusedRisk = 3,
+        BleProximity = 4,
+        RogueHotspot = 5
     }
 }

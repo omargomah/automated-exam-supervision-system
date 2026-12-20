@@ -77,6 +77,12 @@ namespace Domain.Shared
             public const int RfLevelScale = 4;
             public const int SoundLevelPrecision = 5;
             public const int SoundLevelScale = 4;
+            public const decimal MinVoltage = 0.0m;
+            public const decimal MaxVoltage = 3.3m;
+            public const int MinAcousticSpikeCount = 0;
+            public const int MaxAcousticSpikeCount = 300;
+            public const int MinWifiRssi = -100;
+            public const int MaxWifiRssi = 0;
         }
 
         public static class MediaFile
