@@ -7,7 +7,7 @@ using MediatR;
 
 namespace Application.AlertCommandsAndQueries.Commands.CreateTelemetryAlert
 {
-    public sealed class CreateTelemetryAlertCommandHandler : IRequestHandler<CreateTelemetryAlertCommand, Result>
+    public sealed class CreateTelemetryAlertCommandHandler : IRequestHandler<CreateTelemetryAlertCommand, Result<Guid>>
     {
         private readonly ITelemetryAlertRepository _telemetryAlertRepository;
         private readonly IUnitOfWork _unitOfWork;
@@ -23,7 +23,7 @@ namespace Application.AlertCommandsAndQueries.Commands.CreateTelemetryAlert
             _publisher = publisher;
         }
 
-        public async Task<Result> Handle(CreateTelemetryAlertCommand request, CancellationToken cancellationToken)
+        public async Task<Result<Guid>> Handle(CreateTelemetryAlertCommand request, CancellationToken cancellationToken)
         {
             var alertResult = TelemetryAlert.Create(
                 request.DeviceId,
@@ -50,7 +50,7 @@ namespace Application.AlertCommandsAndQueries.Commands.CreateTelemetryAlert
                 new AlertCreatedNotification(alert.Id, alert.ExamSessionId),
                 cancellationToken);
 
-            return Result.Success();
+            return Result.Success(alert.Id);
         }
     }
 }
