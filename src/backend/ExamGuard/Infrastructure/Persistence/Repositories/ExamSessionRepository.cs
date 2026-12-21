@@ -30,6 +30,11 @@ namespace Infrastructure.Persistence.Repositories
                       .OrderByDescending(es => es.StartTime)
                       .FirstOrDefaultAsync(cancellationToken);
 
+        public async Task<IReadOnlyList<ExamSession>> GetExpiredActiveSessionsAsync(DateTime utcNow, CancellationToken cancellationToken = default) =>
+            await _set.Where(es => es.Status == ExamSessionStatus.Active && es.EndTime <= utcNow)
+                      .OrderBy(es => es.EndTime)
+                      .ToListAsync(cancellationToken);
+
         public async Task<bool> IsClassRoomAvailableForSession(DateTime start, DateTime end, Guid classroomId) =>
             !await _set.AnyAsync(es => es.ClassroomId == classroomId &&
                                         ((start >= es.StartTime && start < es.EndTime) ||

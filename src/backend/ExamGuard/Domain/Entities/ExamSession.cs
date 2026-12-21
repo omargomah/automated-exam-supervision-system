@@ -106,6 +106,17 @@ namespace Domain.Entities
             return Result.Success();
         }
 
+        public bool CompleteIfExpired(DateTime utcNow)
+        {
+            if (Status != ExamSessionStatus.Active || EndTime > utcNow)
+            {
+                return false;
+            }
+
+            Status = ExamSessionStatus.Completed;
+            return true;
+        }
+
         public Result Reschedule(DateTime startTime, DateTime endTime)
         {
             if (Status == ExamSessionStatus.Completed)

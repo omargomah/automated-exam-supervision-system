@@ -15,7 +15,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using Application.TelemetryCommandsAndQueries.Commands.IngestTelemetry;
+using Application.Options;
 
 namespace Infrastructure
 {
@@ -138,6 +138,14 @@ namespace Infrastructure
             services.AddSingleton(sp => sp.GetRequiredService<IOptions<TelemetryIngestOptions>>().Value);
             services.AddSingleton<IApiKeyHasher, Sha256ApiKeyHasher>();
             services.AddSingleton<ITelemetryAlertClassifier, TelemetryAlertClassifier>();
+            #endregion
+
+            #region Exam Session Expiry Registeration
+            services.AddSingleton(TimeProvider.System);
+            services.AddOptions<ExamSessionExpiryOptions>()
+                .Bind(configuration.GetSection(ExamSessionExpiryOptions.SectionName))
+                .Validate(o => o.IntervalMinutes > 0, "IntervalMinutes must be greater than 0.")
+                .ValidateOnStart();
             #endregion
 
             services.AddScoped<DevDatabaseSeeder>();
