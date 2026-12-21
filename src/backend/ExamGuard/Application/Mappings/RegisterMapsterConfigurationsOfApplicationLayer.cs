@@ -84,6 +84,7 @@ namespace Application.Mappings
             TypeAdapterConfig<CameraAlert, CameraAlertDetailsDto>
                 .NewConfig()
                 .Map(dest => dest.AlertId, src => src.Id)
+                .Map(dest => dest.ExamSessionId, src => src.ExamSessionId)
                 .Map(dest => dest.StudentName, src => src.Student.FName + " " + src.Student.LName)
                 .Map(dest => dest.StudentImageUrl, src => src.Student.ImageUrl.Url)
                 .Map(dest => dest.EvidenceVideoUrl, src => src.Media.Url)
@@ -95,6 +96,7 @@ namespace Application.Mappings
             TypeAdapterConfig<TelemetryAlert, TelemetryAlertDetailsDto>
                 .NewConfig()
                 .Map(dest => dest.AlertId, src => src.Id)
+                .Map(dest => dest.ExamSessionId, src => src.ExamSessionId)
                 .Map(dest => dest.ClassroomName, src => src.ExamSession.Classroom.Name)
                 .Map(dest => dest.ConfidenceScore, src => src.ConfidenceScore)
                 .Map(dest => dest.AlertType, src => src.TelemetryAlertType.ToString())

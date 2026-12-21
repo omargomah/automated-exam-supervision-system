@@ -1,4 +1,4 @@
-﻿using Domain.Enums;
+using Domain.Enums;
 using Domain.Interfaces.IRepositories;
 using Domain.Shared;
 using Mapster;
@@ -17,7 +17,12 @@ namespace Application.ExamSessionCommandsAndQueries.Queries.GetAllExamSessions
         public Task<PaginateList<GetAllExamSessionsResponse>> Handle(GetAllExamSessionsQuery request, CancellationToken cancellationToken)
         {
             // Start with the base query from the repository
-            var query =  _examSessionRepository.GetQuery();
+            var query = _examSessionRepository.GetQuery();
+
+            if (!request.IncludeCompleted)
+            {
+                query = query.Where(es => es.Status != ExamSessionStatus.Completed);
+            }
 
             // Apply filters and ordering based on the request parameters
             if (!string.IsNullOrWhiteSpace(request.Title))

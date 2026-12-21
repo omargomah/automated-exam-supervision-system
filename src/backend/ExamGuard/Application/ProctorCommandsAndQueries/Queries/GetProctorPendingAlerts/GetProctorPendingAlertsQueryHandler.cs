@@ -22,6 +22,7 @@ namespace Application.ProctorCommandsAndQueries.Queries.GetProctorPendingAlerts
         {
             var query = _alertEventRepository.GetQuery()
                 .Where(ae => ae.Status == AlertStatus.Pending
+                             && ae.ExamSession.Status == ExamSessionStatus.Active
                              && ae.ExamSession.Proctors.Any(p => p.Id == request.ProctorId))
                 .OrderByDescending(ae => ae.CreatedAt);
 
