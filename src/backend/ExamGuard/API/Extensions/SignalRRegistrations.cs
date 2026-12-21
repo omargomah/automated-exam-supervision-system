@@ -11,6 +11,7 @@ namespace API.Extensions
         {
             services.AddSignalR();
             services.AddScoped<IAlertNotifier, SignalRAlertNotifier>();
+            services.AddScoped<IExamSessionNotifier, SignalRExamSessionNotifier>();
 
             services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
             {
@@ -30,7 +31,8 @@ namespace API.Extensions
                         var path = context.HttpContext.Request.Path;
 
                         if (!string.IsNullOrEmpty(accessToken) &&
-                            path.StartsWithSegments(AlertHubConstants.HubRoute))
+                            (path.StartsWithSegments(AlertHubConstants.HubRoute) ||
+                             path.StartsWithSegments(ExamSessionHubConstants.HubRoute)))
                         {
                             context.Token = accessToken;
                         }

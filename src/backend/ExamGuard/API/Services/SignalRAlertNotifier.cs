@@ -2,6 +2,7 @@ using API.Hubs;
 using Application.IServices;
 using Application.Notifications.AlertCreated;
 using Application.Notifications.AlertStatusChanged;
+using Application.Notifications.ExamSessionCompleted;
 using Microsoft.AspNetCore.SignalR;
 
 namespace API.Services
@@ -29,6 +30,14 @@ namespace API.Services
             return _hubContext.Clients
                 .Group(groupName)
                 .SendAsync(AlertHubConstants.AlertStatusChangedEvent, statusChanged, cancellationToken);
+        }
+
+        public Task NotifyExamSessionAlertsClearedAsync(ExamSessionAlertsClearedDto alertsCleared, CancellationToken cancellationToken = default)
+        {
+            string groupName = AlertHubConstants.GetExamSessionGroupName(alertsCleared.SessionId);
+            return _hubContext.Clients
+                .Group(groupName)
+                .SendAsync(AlertHubConstants.ExamSessionAlertsClearedEvent, alertsCleared, cancellationToken);
         }
     }
 }

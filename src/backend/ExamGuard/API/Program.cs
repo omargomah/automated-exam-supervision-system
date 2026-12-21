@@ -1,4 +1,5 @@
 
+using API.BackgroundServices;
 using API.ExceptionsHandlers;
 using API.Extensions;
 using API.Hubs;
@@ -55,6 +56,7 @@ namespace API
                 builder.Services.AddApiMappings();         // Request -> Command configs (API)
                 builder.Services.AddMapster();             // once: registers IMapper using GlobalSettings
                 builder.Services.AddApiSignalR();
+                builder.Services.AddHostedService<ExamSessionExpiryBackgroundService>();
 
                 #region Swagger
                 builder.Services.AddApiVersioning(options =>
@@ -136,6 +138,7 @@ namespace API
 
                 app.MapControllers();
                 app.MapHub<AlertHub>(AlertHubConstants.HubRoute);
+                app.MapHub<ExamSessionHub>(ExamSessionHubConstants.HubRoute);
 
                 await app.RunAsync();
 
