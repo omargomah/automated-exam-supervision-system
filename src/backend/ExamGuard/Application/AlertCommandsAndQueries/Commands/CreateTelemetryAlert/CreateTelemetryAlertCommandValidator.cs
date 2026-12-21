@@ -20,6 +20,14 @@ namespace Application.AlertCommandsAndQueries.Commands.CreateTelemetryAlert
                 .InclusiveBetween(Constants.AlertEvent.MinConfidenceScore, Constants.AlertEvent.MaxConfidenceScore)
                 .WithMessage($"Confidence score must be between {Constants.AlertEvent.MinConfidenceScore} and {Constants.AlertEvent.MaxConfidenceScore}.");
 
+            RuleFor(x => x.RfLevel)
+                .InclusiveBetween(Constants.TelemetryAlert.MinVoltage, Constants.TelemetryAlert.MaxVoltage)
+                .WithMessage($"RF level must be between {Constants.TelemetryAlert.MinVoltage} and {Constants.TelemetryAlert.MaxVoltage} V.");
+
+            RuleFor(x => x.SoundLevel)
+                .InclusiveBetween(Constants.TelemetryAlert.MinVoltage, Constants.TelemetryAlert.MaxVoltage)
+                .WithMessage($"Sound level must be between {Constants.TelemetryAlert.MinVoltage} and {Constants.TelemetryAlert.MaxVoltage} V.");
+
             RuleFor(x => x.BleDeviceCount)
                 .GreaterThanOrEqualTo(0)
                 .When(x => x.BleDeviceCount.HasValue)

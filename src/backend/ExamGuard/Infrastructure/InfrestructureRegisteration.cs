@@ -1,5 +1,6 @@
 using Application.IServices;
 using Domain.Interfaces;
+using Microsoft.Extensions.Options;
 using Domain.Interfaces.IRepositories;
 using Infrastructure.Identity;
 using Infrastructure.Options;
@@ -14,6 +15,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Application.Options;
 
 namespace Infrastructure
 {
@@ -108,6 +110,42 @@ namespace Infrastructure
             services.AddScoped<ITelemetryAlertRepository, TelemetryAlertRepository>();
             services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 
+            #endregion
+
+            #region Telemetry Ingest Registeration
+            services.AddOptions<TelemetryIngestOptions>()
+                .Bind(configuration.GetSection(TelemetryIngestOptions.SectionName))
+                .Validate(o => o.CooldownSeconds >= 0, "CooldownSeconds must be non-negative.")
+                .Validate(o => o.BleDeviceCountThreshold >= 0, "BleDeviceCountThreshold must be non-negative.")
+                .Validate(o => o.SuspiciousApCountThreshold >= 0, "SuspiciousApCountThreshold must be non-negative.")
+                .Validate(o => double.IsFinite(o.RfBaselineVoltage) && o.RfBaselineVoltage >= 0.0 && o.RfBaselineVoltage <= 3.3,
+                    "RfBaselineVoltage must be a finite number between 0 and 3.3.")
+                .Validate(o => o.AcousticBaseConfidence >= 0 && o.AcousticBaseConfidence <= 100,
+                    "AcousticBaseConfidence must be between 0 and 100.")
+                .Validate(o => o.BleBaseConfidence >= 0 && o.BleBaseConfidence <= 100,
+                    "BleBaseConfidence must be between 0 and 100.")
+                .Validate(o => o.HotspotBaseConfidence >= 0 && o.HotspotBaseConfidence <= 100,
+                    "HotspotBaseConfidence must be between 0 and 100.")
+                .Validate(o => o.RfBaseConfidence >= 0 && o.RfBaseConfidence <= 100,
+                    "RfBaseConfidence must be between 0 and 100.")
+                .Validate(o => o.AcousticRatioWeight >= 0 && o.AcousticPerSpikeBonus >= 0 && o.AcousticZeroThresholdRatio >= 0,
+                    "Acoustic confidence weights must be non-negative.")
+                .Validate(o => o.BlePerDeviceBonus >= 0 && o.HotspotPerApBonus >= 0 && o.RfOverBaselineWeight >= 0,
+                    "Signal confidence bonuses must be non-negative.")
+                .Validate(o => o.FusedRiskBonus >= 0, "FusedRiskBonus must be non-negative.")
+                .ValidateOnStart();
+
+            services.AddSingleton(sp => sp.GetRequiredService<IOptions<TelemetryIngestOptions>>().Value);
+            services.AddSingleton<IApiKeyHasher, Sha256ApiKeyHasher>();
+            services.AddSingleton<ITelemetryAlertClassifier, TelemetryAlertClassifier>();
+            #endregion
+
+            #region Exam Session Expiry Registeration
+            services.AddSingleton(TimeProvider.System);
+            services.AddOptions<ExamSessionExpiryOptions>()
+                .Bind(configuration.GetSection(ExamSessionExpiryOptions.SectionName))
+                .Validate(o => o.IntervalMinutes > 0, "IntervalMinutes must be greater than 0.")
+                .ValidateOnStart();
             #endregion
 
             services.AddScoped<DevDatabaseSeeder>();

@@ -6,6 +6,7 @@ namespace Application.AlertCommandsAndQueries.Queries.GetAlertDetails
 
     public sealed record CameraAlertDetailsDto(
         Guid AlertId,
+        Guid ExamSessionId,
         string StudentName,
         string StudentImageUrl,
         string EvidenceVideoUrl,
@@ -16,6 +17,7 @@ namespace Application.AlertCommandsAndQueries.Queries.GetAlertDetails
 
     public sealed record TelemetryAlertDetailsDto(
         Guid AlertId,
+        Guid ExamSessionId,
         string ClassroomName,
         decimal ConfidenceScore,
         string AlertType,

@@ -24,7 +24,8 @@ namespace Infrastructure.Persistence.Configurations
             builder.Property(es => es.Status)
                 .IsRequired()
                 .HasConversion<string>()
-                .HasMaxLength(Constants.ExamSession.StatusMaxLength);
+                .HasMaxLength(Constants.ExamSession.StatusMaxLength)
+                .IsConcurrencyToken();
 
             builder.Property(es => es.CreatedById)
                 .IsRequired();

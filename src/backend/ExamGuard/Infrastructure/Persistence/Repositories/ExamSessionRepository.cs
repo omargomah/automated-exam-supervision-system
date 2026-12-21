@@ -24,6 +24,17 @@ namespace Infrastructure.Persistence.Repositories
 
         public async Task<IReadOnlyList<ExamSession>> GetByStatusAsync(ExamSessionStatus status, CancellationToken cancellationToken = default) =>
             await _set.Where(es => es.Status == status).ToListAsync(cancellationToken);
+        public async Task<ExamSession?> GetActiveByClassroomIdAsync(Guid classroomId, CancellationToken cancellationToken = default) =>
+            await _set.AsNoTracking()
+                      .Where(es => es.ClassroomId == classroomId && es.Status == ExamSessionStatus.Active)
+                      .OrderByDescending(es => es.StartTime)
+                      .FirstOrDefaultAsync(cancellationToken);
+
+        public async Task<IReadOnlyList<ExamSession>> GetExpiredActiveSessionsAsync(DateTime utcNow, CancellationToken cancellationToken = default) =>
+            await _set.Where(es => es.Status == ExamSessionStatus.Active && es.EndTime <= utcNow)
+                      .OrderBy(es => es.EndTime)
+                      .ToListAsync(cancellationToken);
+
         public async Task<bool> IsClassRoomAvailableForSession(DateTime start, DateTime end, Guid classroomId) =>
             !await _set.AnyAsync(es => es.ClassroomId == classroomId &&
                                         ((start >= es.StartTime && start < es.EndTime) ||

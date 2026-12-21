@@ -32,6 +32,18 @@ namespace Infrastructure.Persistence.Repositories
             await _set.Where(ta => ta.ExamSessionId == examSessionId && ta.Status == AlertStatus.Pending)
                       .OrderByDescending(ta => ta.CreatedAt)
                       .ToListAsync(cancellationToken);
+
+        public async Task<bool> HasRecentAlertAsync(
+            Guid telemetryNodeId,
+            TelemetryAlertType alertType,
+            DateTime sinceUtc,
+            CancellationToken cancellationToken = default) =>
+            await _set.AnyAsync(
+                ta => ta.DeviceId == telemetryNodeId
+                      && ta.TelemetryAlertType == alertType
+                      && ta.CreatedAt >= sinceUtc,
+                cancellationToken);
+
         public async Task<T?> GetTelemetryAlertByIdAsync<T>(Guid alertId, CancellationToken cancellationToken = default) =>
             await _set.Where(ta => ta.Id == alertId)
                       .ProjectToType<T>()

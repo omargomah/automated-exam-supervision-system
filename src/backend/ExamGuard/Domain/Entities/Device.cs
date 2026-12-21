@@ -105,7 +105,10 @@ namespace Domain.Entities
         public void RecordHeartbeat(string? ipAddress = null)
         {
             LastSeenAt = DateTime.UtcNow;
-            Status = DeviceStatus.Online;
+            if (Status != DeviceStatus.Maintenance)
+            {
+                Status = DeviceStatus.Online;
+            }
 
             if (!string.IsNullOrWhiteSpace(ipAddress))
             {

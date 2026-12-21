@@ -13,5 +13,5 @@ namespace Application.AlertCommandsAndQueries.Commands.CreateTelemetryAlert
         decimal SoundLevel,
         bool IsSpike,
         int? BleDeviceCount = null,
-        int? SuspiciousApCount = null) : IRequest<Result>;
+        int? SuspiciousApCount = null) : IRequest<Result<Guid>>;
 }
