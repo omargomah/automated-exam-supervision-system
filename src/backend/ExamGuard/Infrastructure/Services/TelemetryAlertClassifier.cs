@@ -1,5 +1,5 @@
 using Application.IServices;
-using Application.TelemetryCommandsAndQueries.Commands.IngestTelemetry;
+using Application.Options;
 using Domain.Enums;
 using Domain.Shared;
 

@@ -1,4 +1,4 @@
-namespace Application.TelemetryCommandsAndQueries.Commands.IngestTelemetry
+namespace Application.Options
 {
     public sealed class TelemetryIngestOptions
     {

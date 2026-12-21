@@ -1,4 +1,4 @@
-using Application.TelemetryCommandsAndQueries.Commands.IngestTelemetry;
+using Application.Options;
 using Domain.Enums;
 
 namespace Application.IServices

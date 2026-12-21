@@ -1,5 +1,6 @@
 using Application.AlertCommandsAndQueries.Commands.CreateTelemetryAlert;
 using Application.IServices;
+using Application.Options;
 using Domain.Enums;
 using Domain.Interfaces;
 using Domain.Interfaces.IRepositories;
@@ -19,6 +20,7 @@ namespace Application.TelemetryCommandsAndQueries.Commands.IngestTelemetry
         private readonly ITelemetryAlertClassifier _classifier;
         private readonly TelemetryIngestOptions _options;
         private readonly ISender _sender;
+        private readonly TimeProvider _timeProvider;
 
         public IngestTelemetryCommandHandler(
             ITelemetryNodeRepository telemetryNodeRepository,
@@ -28,7 +30,8 @@ namespace Application.TelemetryCommandsAndQueries.Commands.IngestTelemetry
             IApiKeyHasher apiKeyHasher,
             ITelemetryAlertClassifier classifier,
              TelemetryIngestOptions options,
-             ISender sender)
+             ISender sender,
+             TimeProvider timeProvider)
         {
             _telemetryNodeRepository = telemetryNodeRepository;
             _examSessionRepository = examSessionRepository;
@@ -38,6 +41,7 @@ namespace Application.TelemetryCommandsAndQueries.Commands.IngestTelemetry
             _classifier = classifier;
             _options = options;
             _sender = sender;
+            _timeProvider = timeProvider;
         }
 
         public async Task<Result<IngestTelemetryResponse>> Handle(
@@ -66,14 +70,17 @@ namespace Application.TelemetryCommandsAndQueries.Commands.IngestTelemetry
                 return Result.Success(new IngestTelemetryResponse(Received: true, AlertCreated: false));
             }
 
-            // 4. Resolve active exam session for the node's classroom.
+            // 4. Resolve active exam session for the node's classroom and ensure it has not expired.
             var activeSession = await _examSessionRepository.GetActiveByClassroomIdAsync(
                 node.ClassroomId,
                 cancellationToken);
 
-            if (activeSession is null)
+            DateTime utcNow = _timeProvider.GetUtcNow().UtcDateTime;
+            if (activeSession is null || activeSession.Status != ExamSessionStatus.Active || activeSession.EndTime <= utcNow)
             {
-                return Result.Success(new IngestTelemetryResponse(Received: true, AlertCreated: false));
+                return Result.Failure<IngestTelemetryResponse>(Error.Create(
+                    "ExamSession.NotActive",
+                    "No active, non-expired exam session exists for this telemetry node's classroom."));
             }
 
             // 5. Classify reading.
