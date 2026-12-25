@@ -57,6 +57,7 @@ namespace API
                 builder.Services.AddMapster();             // once: registers IMapper using GlobalSettings
                 builder.Services.AddApiSignalR();
                 builder.Services.AddHostedService<ExamSessionExpiryBackgroundService>();
+                builder.Services.AddHostedService<ExamSessionStartBackgroundService>();
 
                 #region Swagger
                 builder.Services.AddApiVersioning(options =>

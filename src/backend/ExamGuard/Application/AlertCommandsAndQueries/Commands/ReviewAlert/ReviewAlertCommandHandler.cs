@@ -39,6 +39,9 @@ namespace Application.AlertCommandsAndQueries.Commands.ReviewAlert
             // Get the alert from database
             AlertEvent alert = (await _alertEventRepository.GetAsync(request.AlertId, cancellationToken))!;
 
+            // Capture previous status before changing it
+            var previousStatus = alert.Status;
+
             // update the alert status and reviewer information
             var reviewResult = alert.Review(request.ReviewerId, request.Status, request.ReviewerNote);
             if (reviewResult.IsFail)
@@ -46,7 +49,17 @@ namespace Application.AlertCommandsAndQueries.Commands.ReviewAlert
 
             _alertEventRepository.Update(alert);
 
-            if (await _unitOfWork.SaveChangesAsync(cancellationToken) == 0)
+            int savedChanges;
+            try
+            {
+                savedChanges = await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            catch (ConcurrencyConflictException)
+            {
+                return Result.Failure(Error.Create("ReviewAlert.AlreadyReviewed", "This alert was already reviewed."));
+            }
+
+            if (savedChanges == 0)
                 return Result.Failure(Error.Create("ReviewAlert.SaveFailed", "Failed to save alert review."));
 
             // Publish only after SaveChangesAsync succeeds
@@ -54,6 +67,7 @@ namespace Application.AlertCommandsAndQueries.Commands.ReviewAlert
                 new AlertStatusChangedNotification(
                     alert.Id,
                     alert.ExamSessionId,
+                    previousStatus,
                     alert.Status,
                     alert.ReviewedById,
                     alert.ReviewedAt),

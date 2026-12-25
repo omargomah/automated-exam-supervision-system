@@ -20,9 +20,16 @@ namespace Application.AlertCommandsAndQueries.Queries.GetAlertsSince
             GetAlertsSinceQuery request,
             CancellationToken cancellationToken)
         {
+            DateTime sinceUtc = request.Since.Kind switch
+            {
+                DateTimeKind.Utc => request.Since,
+                DateTimeKind.Local => request.Since.ToUniversalTime(),
+                _ => DateTime.SpecifyKind(request.Since, DateTimeKind.Utc)
+            };
+
             return await _alertEventRepository.GetAlertsSinceAsync<AlertNotificationDto>(
                 request.ExamSessionId,
-                request.Since,
+                sinceUtc,
                 MaxAlertsCount,
                 cancellationToken);
         }

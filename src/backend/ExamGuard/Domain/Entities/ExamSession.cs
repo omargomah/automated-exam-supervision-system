@@ -108,12 +108,23 @@ namespace Domain.Entities
 
         public bool CompleteIfExpired(DateTime utcNow)
         {
-            if (Status != ExamSessionStatus.Active || EndTime > utcNow)
+            if (Status == ExamSessionStatus.Completed || EndTime > utcNow)
             {
                 return false;
             }
 
             Status = ExamSessionStatus.Completed;
+            return true;
+        }
+
+        public bool StartIfDue(DateTime utcNow)
+        {
+            if (Status != ExamSessionStatus.Scheduled || StartTime > utcNow || EndTime <= utcNow)
+            {
+                return false;
+            }
+
+            Status = ExamSessionStatus.Active;
             return true;
         }
 

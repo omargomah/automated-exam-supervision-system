@@ -245,6 +245,10 @@ namespace Architecture
             public Task<ExamSession?> GetActiveByClassroomIdAsync(Guid classroomId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
             public Task<bool> IsClassRoomAvailableForSession(DateTime start, DateTime end, Guid classroomId) => throw new NotImplementedException();
             public Task<bool> IsUserAssignedToSessionAsync(Guid userId, Guid examSessionId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+            public Task<IReadOnlyList<Guid>> GetRecipientUserIdsAsync(Guid examSessionId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+            public Task<IReadOnlyList<ExamSession>> GetDueScheduledSessionsAsync(DateTime utcNow, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+            public Task<bool> TryStartSessionAsync(Guid examSessionId, DateTime utcNow, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+            public Task<T?> GetSessionByIdAsync<T>(Guid examSessionId, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         }
     }
 }

@@ -1,7 +1,7 @@
 namespace Application.Notifications.ExamSessionCompleted
 {
     public sealed record ExamSessionCompletedDto(
-        Guid SessionId,
+        Guid ExamSessionId,
         DateTime CompletedAtUtc,
         string Reason);
 }

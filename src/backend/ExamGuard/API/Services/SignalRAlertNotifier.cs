@@ -16,27 +16,39 @@ namespace API.Services
             _hubContext = hubContext;
         }
 
-        public Task NotifyAlertCreatedAsync(AlertNotificationDto alert, CancellationToken cancellationToken = default)
+        public Task NotifyAlertCreatedAsync(AlertNotificationDto alert, IReadOnlyList<Guid> recipientUserIds, CancellationToken cancellationToken = default)
         {
-            string groupName = AlertHubConstants.GetExamSessionGroupName(alert.ExamSessionId);
+            if (recipientUserIds.Count == 0)
+            {
+                return Task.CompletedTask;
+            }
+
             return _hubContext.Clients
-                .Group(groupName)
+                .Users(recipientUserIds.ToUserIds())
                 .SendAsync(AlertHubConstants.AlertCreatedEvent, alert, cancellationToken);
         }
 
-        public Task NotifyAlertStatusChangedAsync(AlertStatusChangedDto statusChanged, CancellationToken cancellationToken = default)
+        public Task NotifyAlertStatusChangedAsync(AlertStatusChangedDto statusChanged, IReadOnlyList<Guid> recipientUserIds, CancellationToken cancellationToken = default)
         {
-            string groupName = AlertHubConstants.GetExamSessionGroupName(statusChanged.ExamSessionId);
+            if (recipientUserIds.Count == 0)
+            {
+                return Task.CompletedTask;
+            }
+
             return _hubContext.Clients
-                .Group(groupName)
+                .Users(recipientUserIds.ToUserIds())
                 .SendAsync(AlertHubConstants.AlertStatusChangedEvent, statusChanged, cancellationToken);
         }
 
-        public Task NotifyExamSessionAlertsClearedAsync(ExamSessionAlertsClearedDto alertsCleared, CancellationToken cancellationToken = default)
+        public Task NotifyExamSessionAlertsClearedAsync(ExamSessionAlertsClearedDto alertsCleared, IReadOnlyList<Guid> recipientUserIds, CancellationToken cancellationToken = default)
         {
-            string groupName = AlertHubConstants.GetExamSessionGroupName(alertsCleared.SessionId);
+            if (recipientUserIds.Count == 0)
+            {
+                return Task.CompletedTask;
+            }
+
             return _hubContext.Clients
-                .Group(groupName)
+                .Users(recipientUserIds.ToUserIds())
                 .SendAsync(AlertHubConstants.ExamSessionAlertsClearedEvent, alertsCleared, cancellationToken);
         }
     }

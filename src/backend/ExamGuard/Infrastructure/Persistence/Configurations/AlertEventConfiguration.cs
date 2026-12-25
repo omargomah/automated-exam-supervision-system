@@ -31,7 +31,8 @@ namespace Infrastructure.Persistence.Configurations
             builder.Property(ae => ae.Status)
                 .IsRequired()
                 .HasConversion<string>()
-                .HasMaxLength(Constants.AlertEvent.StatusMaxLength);
+                .HasMaxLength(Constants.AlertEvent.StatusMaxLength)
+                .IsConcurrencyToken();
 
             builder.Property(ae => ae.ReviewedAt);
 

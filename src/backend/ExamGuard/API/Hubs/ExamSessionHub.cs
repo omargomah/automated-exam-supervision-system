@@ -1,3 +1,4 @@
+using Application.AlertCommandsAndQueries.Queries.GetPendingAlertCount;
 using Application.AlertCommandsAndQueries.Queries.IsUserAssignedToExamSession;
 using Domain.Enums;
 using MediatR;
@@ -31,6 +32,15 @@ namespace API.Hubs
             await Groups.RemoveFromGroupAsync(
                 Context.ConnectionId,
                 ExamSessionHubConstants.GetExamSessionGroupName(examSessionId),
+                Context.ConnectionAborted);
+        }
+
+        public async Task<int> GetPendingAlertCount(Guid examSessionId)
+        {
+            await EnsureUserAssignedAsync(examSessionId);
+
+            return await _mediator.Send(
+                new GetPendingAlertCountQuery(examSessionId),
                 Context.ConnectionAborted);
         }
 

@@ -41,6 +41,7 @@ namespace API.Controllers
         [Authorize(Roles = $"{nameof(UserRole.Proctor)}")]
         [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(Result), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(Result), StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<Result>> UpdateAlertStatus(
             [FromRoute] Guid alertId,
@@ -56,7 +57,12 @@ namespace API.Controllers
             Result result = await _mediator.Send(command, cancellationToken);
 
             if (result.IsFail)
+            {
+                if (result.Error?.Code == "ReviewAlert.AlreadyReviewed")
+                    return Conflict(result);
+
                 return BadRequest(result);
+            }
 
             return Ok(result);
         }

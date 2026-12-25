@@ -11,7 +11,16 @@ namespace Application.AlertCommandsAndQueries.Queries.GetAlertsSince
 
             RuleFor(x => x.Since)
                 .NotEmpty().WithMessage("Since timestamp is required.")
-                .LessThanOrEqualTo(_ => DateTime.UtcNow)
+                .Must(since =>
+                {
+                    DateTime sinceUtc = since.Kind switch
+                    {
+                        DateTimeKind.Utc => since,
+                        DateTimeKind.Local => since.ToUniversalTime(),
+                        _ => DateTime.SpecifyKind(since, DateTimeKind.Utc)
+                    };
+                    return sinceUtc <= DateTime.UtcNow;
+                })
                 .WithMessage("Since timestamp cannot be in the future.");
         }
     }
