@@ -1,5 +1,6 @@
 using Application.Notifications.ExamSessionCompleted;
 using Domain.Entities;
+using Domain.Enums;
 using Domain.Interfaces;
 using Domain.Interfaces.IRepositories;
 using Domain.Shared;
@@ -49,15 +50,20 @@ namespace Application.ExamSessionCommandsAndQueries.Commands.CompleteExpiredExam
                 cancellationToken);
 
             var completedSessions = new List<ExamSession>(expiredSessions.Count);
+            var sessionsToNotify = new List<ExamSession>(expiredSessions.Count);
 
             foreach (var session in expiredSessions)
             {
+                var previousStatus = session.Status;
                 if (!session.CompleteIfExpired(utcNow))
                 {
                     continue;
                 }
 
-                string details = $"Actor: {SystemActor}. Auto-completed after EndTime ({session.EndTime:O}) elapsed.";
+                string details = previousStatus == ExamSessionStatus.Scheduled
+                    ? $"Actor: {SystemActor}. Auto-completed after EndTime ({session.EndTime:O}) elapsed while Scheduled (never started)."
+                    : $"Actor: {SystemActor}. Auto-completed after EndTime ({session.EndTime:O}) elapsed.";
+
                 var auditResult = AuditLog.Create(
                     action: AuditAction,
                     entityName: AuditEntityName,
@@ -72,6 +78,11 @@ namespace Application.ExamSessionCommandsAndQueries.Commands.CompleteExpiredExam
 
                 await _auditLogRepository.AddAsync(auditResult.Value!, cancellationToken);
                 completedSessions.Add(session);
+
+                if (previousStatus is ExamSessionStatus.Active or ExamSessionStatus.Paused)
+                {
+                    sessionsToNotify.Add(session);
+                }
             }
 
             if (completedSessions.Count == 0)
@@ -92,7 +103,7 @@ namespace Application.ExamSessionCommandsAndQueries.Commands.CompleteExpiredExam
                 return Result.Success(0);
             }
 
-            foreach (var session in completedSessions)
+            foreach (var session in sessionsToNotify)
             {
                 await _publisher.Publish(
                     new ExamSessionCompletedNotification(session.Id, session.Title, utcNow),

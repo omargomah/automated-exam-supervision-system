@@ -1,4 +1,4 @@
 namespace Application.Notifications.ExamSessionCompleted
 {
-    public sealed record ExamSessionAlertsClearedDto(Guid SessionId);
+    public sealed record ExamSessionAlertsClearedDto(Guid ExamSessionId);
 }
