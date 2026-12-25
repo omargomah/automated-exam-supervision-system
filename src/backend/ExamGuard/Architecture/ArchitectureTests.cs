@@ -1,4 +1,4 @@
-﻿using API;
+using API;
 using FluentAssertions;
 using NetArchTest.Rules;
 using System.Reflection;
@@ -99,6 +99,98 @@ namespace Architecture
 
             // Assert
             result.IsSuccessful.Should().BeTrue();
+        }
+
+        [Fact]
+        public void RequestHandlers_Should_EndWithHandler()
+        {
+            var assembly = typeof(Application.AssemblyReference).Assembly;
+
+            var result = Types.InAssembly(assembly)
+                .That()
+                .ImplementInterface(typeof(MediatR.IRequestHandler<,>))
+                .Or()
+                .ImplementInterface(typeof(MediatR.IRequestHandler<>))
+                .Should()
+                .HaveNameEndingWith("Handler")
+                .GetResult();
+
+            result.IsSuccessful.Should().BeTrue(
+                because: $"all handlers should end with 'Handler', failing: {string.Join(", ", result.FailingTypeNames ?? [])}");
+        }
+
+        [Fact]
+        public void NotificationHandlers_Should_EndWithHandler()
+        {
+            var assembly = typeof(Application.AssemblyReference).Assembly;
+
+            var result = Types.InAssembly(assembly)
+                .That()
+                .ImplementInterface(typeof(MediatR.INotificationHandler<>))
+                .Should()
+                .HaveNameEndingWith("Handler")
+                .GetResult();
+
+            result.IsSuccessful.Should().BeTrue(
+                because: $"all notification handlers should end with 'Handler', failing: {string.Join(", ", result.FailingTypeNames ?? [])}");
+        }
+
+        [Fact]
+        public void Validators_Should_EndWithValidator()
+        {
+            var assembly = typeof(Application.AssemblyReference).Assembly;
+
+            var result = Types.InAssembly(assembly)
+                .That()
+                .Inherit(typeof(FluentValidation.AbstractValidator<>))
+                .Should()
+                .HaveNameEndingWith("Validator")
+                .GetResult();
+
+            result.IsSuccessful.Should().BeTrue(
+                because: $"all validators should end with 'Validator', failing: {string.Join(", ", result.FailingTypeNames ?? [])}");
+        }
+
+        [Fact]
+        public void Controllers_Should_EndWithController_AndInheritControllerBase()
+        {
+            var assembly = typeof(API.AssemblyReference).Assembly;
+
+            var result = Types.InAssembly(assembly)
+                .That()
+                .ResideInNamespaceContaining("Controllers")
+                .And()
+                .AreClasses()
+                .Should()
+                .HaveNameEndingWith("Controller")
+                .And()
+                .Inherit(typeof(Microsoft.AspNetCore.Mvc.ControllerBase))
+                .GetResult();
+
+            result.IsSuccessful.Should().BeTrue(
+                because: $"all controllers should end with 'Controller' and inherit ControllerBase, failing: {string.Join(", ", result.FailingTypeNames ?? [])}");
+        }
+
+        [Fact]
+        public void Repositories_InInfrastructure_Should_EndWithRepository()
+        {
+            var assembly = typeof(Infrastructure.AssemblyReference).Assembly;
+
+            var result = Types.InAssembly(assembly)
+                .That()
+                .ResideInNamespaceContaining("Repositories")
+                .And()
+                .AreClasses()
+                .And()
+                .DoNotHaveName("UnitOfWork")
+                .Should()
+                .HaveNameEndingWith("Repository")
+                .Or()
+                .HaveNameStartingWith("Repository")
+                .GetResult();
+
+            result.IsSuccessful.Should().BeTrue(
+                because: $"repository classes should follow naming convention, failing: {string.Join(", ", result.FailingTypeNames ?? [])}");
         }
 
     }
