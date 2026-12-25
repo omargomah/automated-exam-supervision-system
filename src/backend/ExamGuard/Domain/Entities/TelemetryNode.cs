@@ -32,7 +32,8 @@ namespace Domain.Entities
             string? currentIpAddress = null,
             DeviceStatus status = DeviceStatus.Offline,
             string? firmwareVersion = null,
-            Guid? id = null)
+            Guid? id = null,
+            DateTime? utcNow = null)
         {
             var baseResult = ValidateBaseInputs(classroomId, apiKeyHash, currentIpAddress);
             if (baseResult.IsFail)
@@ -68,7 +69,7 @@ namespace Domain.Entities
                 macResult.Value!.Value,
                 baseResult.Value.IpAddress,
                 status,
-                status == DeviceStatus.Online ? DateTime.UtcNow : null,
+                status == DeviceStatus.Online ? utcNow ?? DateTime.UtcNow : null,
                 firmwareVersion));
         }
 

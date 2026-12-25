@@ -38,7 +38,8 @@ namespace Domain.Entities
             VideoAlertType videoAlertType,
             decimal confidenceScore,
             MediaFile media,
-            Guid? id = null)
+            Guid? id = null,
+            DateTime? utcNow = null)
         {
             var baseResult = ValidateBaseInputs(deviceId, examSessionId, confidenceScore);
             if (baseResult.IsFail)
@@ -64,7 +65,7 @@ namespace Domain.Entities
                 videoAlertType,
                 baseResult.Value,
                 media,
-                DateTime.UtcNow,
+                utcNow ?? DateTime.UtcNow,
                 AlertStatus.Pending));
         }
 
@@ -76,7 +77,8 @@ namespace Domain.Entities
             decimal confidenceScore,
             string mediaUrl,
             string mediaPublicId,
-            Guid? id = null)
+            Guid? id = null,
+            DateTime? utcNow = null)
         {
             var mediaResult = MediaFile.Create(mediaUrl, mediaPublicId);
             if (mediaResult.IsFail)
@@ -84,7 +86,7 @@ namespace Domain.Entities
                 return Result.Failure<CameraAlert>(mediaResult.Error!);
             }
 
-            return Create(deviceId, studentId, examSessionId, videoAlertType, confidenceScore, mediaResult.Value!, id);
+            return Create(deviceId, studentId, examSessionId, videoAlertType, confidenceScore, mediaResult.Value!, id, utcNow);
         }
 
         public Result UpdateMedia(MediaFile media)
