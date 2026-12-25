@@ -101,7 +101,7 @@ namespace Application.TelemetryCommandsAndQueries.Commands.IngestTelemetry
             }
 
             // 6. Cooldown check per node + alert type.
-            DateTime cooldownSinceUtc = DateTime.UtcNow.AddSeconds(-_options.CooldownSeconds);
+            DateTime cooldownSinceUtc = utcNow.AddSeconds(-_options.CooldownSeconds);
             bool inCooldown = await _telemetryAlertRepository.HasRecentAlertAsync(
                 node.Id,
                 classification.AlertType,
