@@ -1,4 +1,4 @@
-﻿using Application.IServices;
+using Application.IServices;
 using Domain.Shared;
 using MediatR;
 namespace Application.Auth.ConfirmEmailCommand
@@ -13,7 +13,7 @@ namespace Application.Auth.ConfirmEmailCommand
         }
         public async Task<Result> Handle(ConfirmEmailCommand command, CancellationToken cancellationToken)
         {
-            return await _identityService.ConfirmEmailAsync(command);
+            return await _identityService.ConfirmEmailAsync(command, cancellationToken);
         }
     }
 }

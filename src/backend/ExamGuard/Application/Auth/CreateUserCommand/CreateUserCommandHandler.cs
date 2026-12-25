@@ -1,4 +1,4 @@
-﻿using Application.IServices;
+using Application.IServices;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces;
@@ -41,8 +41,8 @@ namespace Application.Auth.CreateUserCommand
 
             if (applicationUserResult.IsSuccess)
             {
-                await _applicationUserRepository.AddAsync(applicationUserResult.Value!);
-                if (await _unitOfWork.SaveChangesAsync() > 0)
+                await _applicationUserRepository.AddAsync(applicationUserResult.Value!, cancellationToken);
+                if (await _unitOfWork.SaveChangesAsync(cancellationToken) > 0)
                 {
                     return Result.Success(applicationUserResult.Value!.BuildAdapter().AddParameters("UserRole",request.UserRole).AdaptToType<CreateUserCommandResponse>());
                 }
@@ -63,7 +63,7 @@ namespace Application.Auth.CreateUserCommand
                 Result deleteResult = await _identityService.DeleteAppUserAsync(createAppUserResult.Value!.ToString(), cancellationToken);
                 if(deleteResult.IsFail)
                     _logger.LogCritical(deleteResult.Error!.Message);
-                return Result.Failure<CreateUserCommandResponse>(deleteResult.Error!);
+                return Result.Failure<CreateUserCommandResponse>(applicationUserResult.Error!);
             }
 
         }
