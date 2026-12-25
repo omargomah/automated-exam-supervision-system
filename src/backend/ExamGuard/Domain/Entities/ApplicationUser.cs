@@ -42,10 +42,14 @@ namespace Domain.Entities
             Email email,
             Guid? id = null)
         {
+            var namesResult = ValidateNames(fName, lName);
+            if (namesResult.IsFail)
+                return Result.Failure<ApplicationUser>(namesResult.Error!);
+
             return Result.Success(new ApplicationUser(
                 id ?? Guid.NewGuid(),
-                fName,
-                lName,
+                namesResult.Value.FName,
+                namesResult.Value.LName,
                 email));
         }
 
@@ -64,30 +68,39 @@ namespace Domain.Entities
 
         public Result UpdateProfile(string fName, string lName)
         {
+            var namesResult = ValidateNames(fName, lName);
+            if (namesResult.IsFail)
+                return Result.Failure(namesResult.Error!);
+
+            FName = namesResult.Value.FName;
+            LName = namesResult.Value.LName;
+
+            return Result.Success();
+        }
+
+        private static Result<(string FName, string LName)> ValidateNames(string fName, string lName)
+        {
             if (string.IsNullOrWhiteSpace(fName))
-                return Result.Failure(Error.Create("ApplicationUser.FirstNameEmpty", "First name cannot be empty."));
+                return Result.Failure<(string, string)>(Error.Create("ApplicationUser.FirstNameEmpty", "First name cannot be empty."));
 
             fName = fName.Trim();
 
             if (fName.Length > Constants.ApplicationUser.FirstNameMaxLength)
-                return Result.Failure(Error.Create(
+                return Result.Failure<(string, string)>(Error.Create(
                     "ApplicationUser.FirstNameTooLong",
                     $"First name cannot exceed {Constants.ApplicationUser.FirstNameMaxLength} characters."));
 
             if (string.IsNullOrWhiteSpace(lName))
-                return Result.Failure(Error.Create("ApplicationUser.LastNameEmpty", "Last name cannot be empty."));
+                return Result.Failure<(string, string)>(Error.Create("ApplicationUser.LastNameEmpty", "Last name cannot be empty."));
 
             lName = lName.Trim();
 
             if (lName.Length > Constants.ApplicationUser.LastNameMaxLength)
-                return Result.Failure(Error.Create(
+                return Result.Failure<(string, string)>(Error.Create(
                     "ApplicationUser.LastNameTooLong",
                     $"Last name cannot exceed {Constants.ApplicationUser.LastNameMaxLength} characters."));
 
-            FName = fName;
-            LName = lName;
-
-            return Result.Success();
+            return Result.Success((fName, lName));
         }
 
 

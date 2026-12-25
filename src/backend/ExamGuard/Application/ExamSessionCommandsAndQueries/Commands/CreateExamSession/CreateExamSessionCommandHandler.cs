@@ -34,7 +34,7 @@ namespace Application.ExamSessionCommandsAndQueries.Commands.CreateExamSession
                 return Result.Failure(result.Error!);
 
             // add the new exam session to the repository and save changes
-            await _examSessionRepository.AddAsync(result.Value!);
+            await _examSessionRepository.AddAsync(result.Value!, cancellationToken);
             if (await _unitOfWork.SaveChangesAsync(cancellationToken) == 0)
             {
                 // log an error if saving changes failed and return a failure result

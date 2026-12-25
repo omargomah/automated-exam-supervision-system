@@ -1,4 +1,4 @@
-﻿using Application.Auth.ConfirmEmailCommand;
+using Application.Auth.ConfirmEmailCommand;
 using Application.Auth.LoginUserCommand;
 using Application.Auth.ResetPasswordCommand;
 using Application.Auth.SendConfirmEmailCommand;
@@ -100,39 +100,34 @@ namespace Infrastructure.Services
             if(refreshTokeWillRevoked is null)
                 return Result.Failure<LoginResponse>(Error.Create("User.RefreshTokenNotFound", "Refresh Token Not Found"));
             
-            if (refreshTokeWillRevoked.IsExpired && refreshTokeWillRevoked.RevokedOn is not null)
+            AppUser user = (await _userManager.FindByIdAsync(refreshTokeWillRevoked.UserId.ToString()))!;
+            if (refreshTokeWillRevoked.RevokedOn is not null)
+            {
+                await _emailService.SendWarningEmailThatRefreshTokenStealAsync(user.Email!, cancellationToken);
+                return Result.Failure<LoginResponse>(Error.Create("User.RefreshTokenRevoked", "Refresh Token Revoked"));
+            }
+
+            if (refreshTokeWillRevoked.IsExpired)
+            {
+                return Result.Failure<LoginResponse>(Error.Create("User.RefreshTokenExpired", "Refresh Token Expired"));
+            }
+
+            RefreshToken newRefreshToken = RefreshToken.Create(user.Id, DateTime.UtcNow.AddDays(_jwtConfiguration.Value.RefreshTokenExpireAfterDays));
+            try
             {
                 refreshTokeWillRevoked.Revoke();
                 _refreshTokenRepository.Update(refreshTokeWillRevoked);
-                await _unitOfWork.SaveChangesAsync();
-                                                                                       
-                return Result.Failure<LoginResponse>(Error.Create("User.RefreshTokenRevoked", "Refresh Token Revoked"));
+                await _refreshTokenRepository.AddAsync(newRefreshToken, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
-            
-            AppUser user = (await _userManager.FindByIdAsync(refreshTokeWillRevoked.UserId.ToString()))!;
-            if (refreshTokeWillRevoked.IsActive)
+            catch (Exception ex)
             {
-
-                RefreshToken newRefreshToken = RefreshToken.Create(user.Id, DateTime.UtcNow.AddDays(_jwtConfiguration.Value.RefreshTokenExpireAfterDays));
-                try
-                {
-                    refreshTokeWillRevoked.Revoke();
-                    _refreshTokenRepository.Update(refreshTokeWillRevoked);
-                    await _refreshTokenRepository.AddAsync(newRefreshToken, cancellationToken);
-                    await _unitOfWork.SaveChangesAsync();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogCritical(ex, "An error occurred while refreshing the token.");
-                    throw;
-                }
-                return Result.Success(new LoginResponse(newRefreshToken.Token, await GenerateAccessTokenAsync(user)));
+                _logger.LogCritical(ex, "An error occurred while refreshing the token.");
+                throw;
             }
-
-            await _emailService.SendWarningEmailThatRefreshTokenStealAsync(user.Email!,cancellationToken);
-            return Result.Failure<LoginResponse>(Error.Create("User.RefreshTokenExpired", "Refresh Token Expired"));
+            return Result.Success(new LoginResponse(newRefreshToken.Token, await GenerateAccessTokenAsync(user)));
         }
-        public async Task<Result<LoginResponse>> LoginUserAsync(LoginCommand loginRequest)
+        public async Task<Result<LoginResponse>> LoginUserAsync(LoginCommand loginRequest, CancellationToken cancellationToken = default)
         {
             AppUser? user = await _userManager.FindByEmailAsync(loginRequest.Email);
             if (user is null)
@@ -148,9 +143,9 @@ namespace Infrastructure.Services
 
             RefreshToken refreshToken = RefreshToken.Create(user.Id,DateTime.UtcNow.AddDays(_jwtConfiguration.Value.RefreshTokenExpireAfterDays));
 
-            await _refreshTokenRepository.AddAsync(refreshToken);
+            await _refreshTokenRepository.AddAsync(refreshToken, cancellationToken);
 
-            if (await _unitOfWork.SaveChangesAsync() == 0)
+            if (await _unitOfWork.SaveChangesAsync(cancellationToken) == 0)
                 _logger.LogWarning("Failed to save refresh token.");
             return Result.Success(new LoginResponse(refreshToken.Token , await GenerateAccessTokenAsync(user)));
         }
@@ -196,7 +191,7 @@ namespace Infrastructure.Services
         #endregion
 
         #region Email Confirmation
-        public async Task<Result> ConfirmEmailAsync(ConfirmEmailCommand command)
+        public async Task<Result> ConfirmEmailAsync(ConfirmEmailCommand command, CancellationToken cancellationToken = default)
         {
             AppUser? user = await _userManager.FindByIdAsync(command.userId);
 
@@ -246,7 +241,7 @@ namespace Infrastructure.Services
             IdentityResult result = await _userManager.ResetPasswordAsync(user, actualToken, command.NewPassword);
             if (!result.Succeeded)
                 return  Result.Failure(Error.Create("User.ResetPasswordFailed", string.Join(", ", result.Errors.Select(e => e.Description))));
-            await _refreshTokenRepository.DeleteRefreshTokensByUserIdAsync(user.Id);
+            await _refreshTokenRepository.DeleteRefreshTokensByUserIdAsync(user.Id, cancellation);
             return  Result.Success() ;
         }
         #endregion
@@ -259,7 +254,7 @@ namespace Infrastructure.Services
             {
                 token.Revoke();
                 _refreshTokenRepository.Update(token);
-                await _unitOfWork.SaveChangesAsync();
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
         }
         

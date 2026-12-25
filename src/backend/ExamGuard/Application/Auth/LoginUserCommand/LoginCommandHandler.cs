@@ -1,4 +1,4 @@
-﻿using Application.IServices;
+using Application.IServices;
 using Domain.Shared;
 using MediatR;
 using System;
@@ -17,7 +17,7 @@ namespace Application.Auth.LoginUserCommand
         }
         public async Task<Result<LoginResponse>> Handle(LoginCommand request, CancellationToken cancellationToken)
         {
-            return await _identityService.LoginUserAsync(request);
+            return await _identityService.LoginUserAsync(request, cancellationToken);
         }
     }
 }

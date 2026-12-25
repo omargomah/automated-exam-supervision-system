@@ -72,12 +72,12 @@ namespace Domain.Entities
             return Result.Success((apiKeyHash, currentIpAddress));
         }
 
-        public Result UpdateStatus(DeviceStatus status)
+        public Result UpdateStatus(DeviceStatus status, DateTime? utcNow = null)
         {
             Status = status;
             if (status == DeviceStatus.Online)
             {
-                LastSeenAt = DateTime.UtcNow;
+                LastSeenAt = utcNow ?? DateTime.UtcNow;
             }
 
             return Result.Success();
@@ -102,9 +102,9 @@ namespace Domain.Entities
             return Result.Success();
         }
 
-        public void RecordHeartbeat(string? ipAddress = null)
+        public void RecordHeartbeat(string? ipAddress = null, DateTime? utcNow = null)
         {
-            LastSeenAt = DateTime.UtcNow;
+            LastSeenAt = utcNow ?? DateTime.UtcNow;
             if (Status != DeviceStatus.Maintenance)
             {
                 Status = DeviceStatus.Online;

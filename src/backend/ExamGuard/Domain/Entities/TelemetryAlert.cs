@@ -45,7 +45,8 @@ namespace Domain.Entities
             bool isSpike,
             int? bleDeviceCount = null,
             int? suspiciousApCount = null,
-            Guid? id = null)
+            Guid? id = null,
+            DateTime? utcNow = null)
         {
             var baseResult = ValidateBaseInputs(deviceId, examSessionId, confidenceScore);
             if (baseResult.IsFail)
@@ -81,7 +82,7 @@ namespace Domain.Entities
                 isSpike,
                 bleDeviceCount,
                 suspiciousApCount,
-                DateTime.UtcNow,
+                utcNow ?? DateTime.UtcNow,
                 AlertStatus.Pending));
         }
     }

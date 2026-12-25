@@ -50,7 +50,8 @@ namespace Domain.Entities
             int? gridColumns = null,
             Guid? gridStartSeatId = null,
             DateTime? calibratedAt = null,
-            Guid? id = null)
+            Guid? id = null,
+            DateTime? utcNow = null)
         {
             var baseResult = ValidateBaseInputs(classroomId, apiKeyHash, currentIpAddress);
             if (baseResult.IsFail)
@@ -109,7 +110,7 @@ namespace Domain.Entities
                 baseResult.Value.ApiKeyHash,
                 baseResult.Value.IpAddress,
                 status,
-                status == DeviceStatus.Online ? DateTime.UtcNow : null,
+                status == DeviceStatus.Online ? utcNow ?? DateTime.UtcNow : null,
                 hostName,
                 streamUrl,
                 gridRows,
@@ -155,7 +156,7 @@ namespace Domain.Entities
             return Result.Success();
         }
 
-        public Result Calibrate(int gridRows, int gridColumns, Guid gridStartSeatId)
+        public Result Calibrate(int gridRows, int gridColumns, Guid gridStartSeatId, DateTime? utcNow = null)
         {
             if (gridRows <= 0)
             {
@@ -175,7 +176,7 @@ namespace Domain.Entities
             GridRows = gridRows;
             GridColumns = gridColumns;
             GridStartSeatId = gridStartSeatId;
-            CalibratedAt = DateTime.UtcNow;
+            CalibratedAt = utcNow ?? DateTime.UtcNow;
 
             return Result.Success();
         }

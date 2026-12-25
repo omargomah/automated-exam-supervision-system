@@ -1,4 +1,4 @@
-﻿namespace Domain.Shared
+namespace Domain.Shared
 {
     public class Error : IEquatable<Error>
     {
@@ -20,7 +20,7 @@
                 return false;
             if (other.GetType() != GetType())
                 return false;
-            return other.Code == Code && other.Message == other.Message;
+            return other.Code == Code && other.Message == Message;
         }
         public override bool Equals(object? obj)
         {

@@ -39,7 +39,8 @@ namespace Domain.Entities
             Guid? entityId = null,
             string? details = null,
             Guid? applicationUserId = null,
-            Guid? id = null)
+            Guid? id = null,
+            DateTime? utcNow = null)
         {
             if (string.IsNullOrWhiteSpace(action))
             {
@@ -90,7 +91,7 @@ namespace Domain.Entities
                 entityName,
                 entityId,
                 details,
-                DateTime.UtcNow,
+                utcNow ?? DateTime.UtcNow,
                 applicationUserId));
         }
     }

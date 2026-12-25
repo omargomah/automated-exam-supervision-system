@@ -62,7 +62,7 @@ namespace Domain.Entities
             return Result.Success(scoreResult.Value!.Value);
         }
 
-        public Result Review(Guid reviewerId, AlertStatus status, string? reviewerNote = null)
+        public Result Review(Guid reviewerId, AlertStatus status, string? reviewerNote = null, DateTime? utcNow = null)
         {
             if (reviewerId == Guid.Empty)
                 return Result.Failure(Error.Create("AlertEvent.EmptyReviewerId", "Reviewer ID cannot be empty."));
@@ -87,7 +87,7 @@ namespace Domain.Entities
 
             ReviewedById = reviewerId;
             Status = status;
-            ReviewedAt = DateTime.UtcNow;
+            ReviewedAt = utcNow ?? DateTime.UtcNow;
             ReviewerNote = reviewerNote;
 
             return Result.Success();

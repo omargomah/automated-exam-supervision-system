@@ -1,4 +1,4 @@
-﻿using Application.IServices;
+using Application.IServices;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces;
@@ -36,9 +36,15 @@ namespace Application.Auth.RegisterExamAdminCommand
             Result<ApplicationUser> applcationUserResult = ApplicationUser.Create(request.FName, request.LName,request.Email,createAppUserResult.Value);
             if (applcationUserResult.IsSuccess)
             {
-                await _applicationUserRepository.AddAsync(applcationUserResult.Value!);
-                if (await _unitOfWork.SaveChangesAsync() > 0)
+                await _applicationUserRepository.AddAsync(applcationUserResult.Value!, cancellationToken);
+                if (await _unitOfWork.SaveChangesAsync(cancellationToken) > 0)
                     return applcationUserResult;
+
+                _logger.LogError("Failed to save ExamAdmin to database.");
+                Result rollbackResult = await _identityService.DeleteAppUserAsync(createAppUserResult.Value.ToString(), cancellationToken);
+                if (rollbackResult.IsFail)
+                    _logger.LogCritical(rollbackResult.Error!.Message);
+                return Result.Failure(Error.Create("RegisterExamAdmin.SaveFailed", "Failed to save changes."));
             }
 
             // if ExamAdmin creation fails, delete the created identity user

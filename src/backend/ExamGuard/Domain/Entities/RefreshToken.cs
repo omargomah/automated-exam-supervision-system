@@ -1,4 +1,4 @@
-﻿namespace Domain.Entities
+namespace Domain.Entities
 {
     public class RefreshToken:Entity
     {
@@ -9,26 +9,29 @@
         public DateTime CreatedOn { get; private set; }
         public DateTime? RevokedOn { get; private set; }
 
-        public bool IsExpired => DateTime.UtcNow >= ExpiresOn;
-        public bool IsActive => RevokedOn == null && !IsExpired;
+        public bool IsExpired => IsExpiredAt(DateTime.UtcNow);
+        public bool IsActive => IsActiveAt(DateTime.UtcNow);
+
+        public bool IsExpiredAt(DateTime utcNow) => utcNow >= ExpiresOn;
+        public bool IsActiveAt(DateTime utcNow) => RevokedOn == null && !IsExpiredAt(utcNow);
 
         public Guid UserId { get; private set; }    
     
-        public static RefreshToken Create(Guid userId, DateTime expiresOn)
+        public static RefreshToken Create(Guid userId, DateTime expiresOn, DateTime? utcNow = null)
         {
             return new RefreshToken (Guid.NewGuid())
             {
                 Token = Guid.NewGuid().ToString(),
                 ExpiresOn = expiresOn,
-                CreatedOn = DateTime.UtcNow,
+                CreatedOn = utcNow ?? DateTime.UtcNow,
                 UserId = userId,
                 RevokedOn = null
                 
             };
         }
-        public void Revoke()
+        public void Revoke(DateTime? utcNow = null)
         {
-            RevokedOn = DateTime.UtcNow;
+            RevokedOn = utcNow ?? DateTime.UtcNow;
         }
         
     }
