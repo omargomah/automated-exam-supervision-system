@@ -6,8 +6,8 @@ namespace Application.IServices
 {
     public interface IAlertNotifier
     {
-        Task NotifyAlertCreatedAsync(AlertNotificationDto alert, CancellationToken cancellationToken = default);
-        Task NotifyAlertStatusChangedAsync(AlertStatusChangedDto statusChanged, CancellationToken cancellationToken = default);
-        Task NotifyExamSessionAlertsClearedAsync(ExamSessionAlertsClearedDto alertsCleared, CancellationToken cancellationToken = default);
+        Task NotifyAlertCreatedAsync(AlertNotificationDto alert, IReadOnlyList<Guid> recipientUserIds, CancellationToken cancellationToken = default);
+        Task NotifyAlertStatusChangedAsync(AlertStatusChangedDto statusChanged, IReadOnlyList<Guid> recipientUserIds, CancellationToken cancellationToken = default);
+        Task NotifyExamSessionAlertsClearedAsync(ExamSessionAlertsClearedDto alertsCleared, IReadOnlyList<Guid> recipientUserIds, CancellationToken cancellationToken = default);
     }
 }
