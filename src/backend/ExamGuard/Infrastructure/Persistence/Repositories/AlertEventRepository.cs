@@ -46,5 +46,10 @@ namespace Infrastructure.Persistence.Repositories
             var alert = await _set.FirstOrDefaultAsync(ae => ae.Id == alertId, cancellationToken);
             return alert != null && alert.Status == AlertStatus.Pending;
         }
+
+        public async Task<int> CountPendingBySessionAsync(Guid examSessionId, CancellationToken cancellationToken = default) =>
+            await _set.CountAsync(
+                ae => ae.ExamSessionId == examSessionId && ae.Status == AlertStatus.Pending,
+                cancellationToken);
     }
 }

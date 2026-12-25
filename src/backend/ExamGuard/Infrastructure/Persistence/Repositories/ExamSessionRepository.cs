@@ -2,6 +2,7 @@ using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces.IRepositories;
 using Infrastructure.Persistence.Data;
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence.Repositories
@@ -31,9 +32,37 @@ namespace Infrastructure.Persistence.Repositories
                       .FirstOrDefaultAsync(cancellationToken);
 
         public async Task<IReadOnlyList<ExamSession>> GetExpiredActiveSessionsAsync(DateTime utcNow, CancellationToken cancellationToken = default) =>
-            await _set.Where(es => es.Status == ExamSessionStatus.Active && es.EndTime <= utcNow)
+            await _set.Where(es => es.Status != ExamSessionStatus.Completed && es.EndTime <= utcNow)
                       .OrderBy(es => es.EndTime)
                       .ToListAsync(cancellationToken);
+
+        public async Task<IReadOnlyList<ExamSession>> GetDueScheduledSessionsAsync(DateTime utcNow, CancellationToken cancellationToken = default) =>
+            await _set.AsNoTracking()
+                      .Where(es => es.Status == ExamSessionStatus.Scheduled
+                                   && es.StartTime <= utcNow
+                                   && es.EndTime > utcNow)
+                      .OrderBy(es => es.StartTime)
+                      .ToListAsync(cancellationToken);
+
+        public async Task<bool> TryStartSessionAsync(Guid examSessionId, DateTime utcNow, CancellationToken cancellationToken = default)
+        {
+            int affectedRows = await _set
+                .Where(es => es.Id == examSessionId
+                             && es.Status == ExamSessionStatus.Scheduled
+                             && es.StartTime <= utcNow
+                             && es.EndTime > utcNow)
+                .ExecuteUpdateAsync(
+                    setters => setters.SetProperty(es => es.Status, ExamSessionStatus.Active),
+                    cancellationToken);
+
+            return affectedRows > 0;
+        }
+
+        public async Task<T?> GetSessionByIdAsync<T>(Guid examSessionId, CancellationToken cancellationToken = default) =>
+            await _set.AsNoTracking()
+                      .Where(es => es.Id == examSessionId)
+                      .ProjectToType<T>()
+                      .FirstOrDefaultAsync(cancellationToken);
 
         public async Task<bool> IsClassRoomAvailableForSession(DateTime start, DateTime end, Guid classroomId) =>
             !await _set.AnyAsync(es => es.ClassroomId == classroomId &&
@@ -50,5 +79,32 @@ namespace Infrastructure.Persistence.Repositories
                 es => es.Id == examSessionId
                       && (es.CreatedById == userId || es.Proctors.Any(p => p.Id == userId)),
                 cancellationToken);
+
+        public async Task<IReadOnlyList<Guid>> GetRecipientUserIdsAsync(
+            Guid examSessionId,
+            CancellationToken cancellationToken = default)
+        {
+            var session = await _set
+                .AsNoTracking()
+                .Where(es => es.Id == examSessionId)
+                .Select(es => new
+                {
+                    es.CreatedById,
+                    ProctorIds = es.Proctors.Select(p => p.Id).ToList()
+                })
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (session is null)
+            {
+                return [];
+            }
+
+            var recipientIds = new HashSet<Guid>(session.ProctorIds)
+            {
+                session.CreatedById
+            };
+
+            return recipientIds.ToList();
+        }
     }
 }

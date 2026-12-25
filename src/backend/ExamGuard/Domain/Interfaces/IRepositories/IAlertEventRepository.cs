@@ -11,6 +11,7 @@ namespace Domain.Interfaces.IRepositories
         Task<IReadOnlyList<T>> GetAlertsSinceAsync<T>(Guid examSessionId, DateTime since, int maxCount = 100, CancellationToken cancellationToken = default);
         Task<T?> GetAlertByIdAsync<T>(Guid alertId, CancellationToken cancellationToken = default);
         Task<bool> IsAlertExistAndPending(Guid alertId, CancellationToken cancellationToken = default);
+        Task<int> CountPendingBySessionAsync(Guid examSessionId, CancellationToken cancellationToken = default);
 
     }
 }

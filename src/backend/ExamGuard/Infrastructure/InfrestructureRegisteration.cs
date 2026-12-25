@@ -146,6 +146,10 @@ namespace Infrastructure
                 .Bind(configuration.GetSection(ExamSessionExpiryOptions.SectionName))
                 .Validate(o => o.IntervalMinutes > 0, "IntervalMinutes must be greater than 0.")
                 .ValidateOnStart();
+            services.AddOptions<ExamSessionStartOptions>()
+                .Bind(configuration.GetSection(ExamSessionStartOptions.SectionName))
+                .Validate(o => o.IntervalSeconds > 0, "IntervalSeconds must be greater than 0.")
+                .ValidateOnStart();
             #endregion
 
             services.AddScoped<DevDatabaseSeeder>();
