@@ -26,30 +26,48 @@ namespace Domain.Entities
 
         public static Result<Classroom> Create(string name, int capacity, Guid? id = null)
         {
-            return Result.Success( new Classroom(id ?? Guid.NewGuid(), name.Trim(), capacity));
+            var validationResult = Validate(name, capacity);
+            if (validationResult.IsFail)
+                return Result.Failure<Classroom>(validationResult.Error!);
+
+            return Result.Success(new Classroom(id ?? Guid.NewGuid(), validationResult.Value.Name, validationResult.Value.Capacity));
         }
 
         public Result Update(string name, int capacity)
         {
+            var validationResult = Validate(name, capacity);
+            if (validationResult.IsFail)
+                return Result.Failure(validationResult.Error!);
+
+            Name = validationResult.Value.Name;
+            Capacity = validationResult.Value.Capacity;
+
+            return Result.Success();
+        }
+
+        private static Result<(string Name, int Capacity)> Validate(string name, int capacity)
+        {
             if (string.IsNullOrWhiteSpace(name))
-                return Result.Failure(Error.Create("Classroom.NameEmpty", "Classroom name cannot be empty."));
+                return Result.Failure<(string, int)>(Error.Create("Classroom.NameEmpty", "Classroom name cannot be empty."));
 
             name = name.Trim();
 
             if (name.Length > Constants.Classroom.NameMaxLength)
-                return Result.Failure(Error.Create(
+                return Result.Failure<(string, int)>(Error.Create(
                     "Classroom.NameTooLong",
                     $"Classroom name cannot exceed {Constants.Classroom.NameMaxLength} characters."));
 
             if (capacity < Constants.Classroom.MinCapacity)
-                return Result.Failure(Error.Create(
+                return Result.Failure<(string, int)>(Error.Create(
                     "Classroom.InvalidCapacity",
                     $"Classroom capacity must be at least {Constants.Classroom.MinCapacity}."));
 
-            Name = name;
-            Capacity = capacity;
+            if (capacity > Constants.Classroom.MaxCapacity)
+                return Result.Failure<(string, int)>(Error.Create(
+                    "Classroom.InvalidCapacity",
+                    $"Classroom capacity cannot exceed {Constants.Classroom.MaxCapacity}."));
 
-            return Result.Success();
+            return Result.Success((name, capacity));
         }
     }
 }
